@@ -12,99 +12,122 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;700&display=swap"/>
 <style>
 :root{
- color-scheme:dark;
- --bg:#030708;--panel:#071410;--panel2:#0a1c16;--ink:#e3f4ec;--muted:#7f9b8e;
- --g:#2dffa0;--g2:#19c985;--on-g:#021510;--gl:45,255,160;
- --amber:#ffb454;--red:#ff5f57;--line:rgba(45,255,160,.16);--line2:rgba(45,255,160,.42);
- --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
- --sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+  --bg:#030708;--panel:#071410;--panel2:#0a1c16;--ink:#e3f4ec;--muted:#7f9b8e;
+  --g:#2dffa0;--g2:#19c985;--on-g:#021510;--gl:45,255,160;
+  --amber:#ffb454;--red:#ff5f57;--line:rgba(45,255,160,.16);--line2:rgba(45,255,160,.42);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r-lg:20px;--r-md:14px;--r-sm:10px;
+  --shadow:0 12px 32px -14px rgba(0,0,0,.65);
 }
 @media(prefers-color-scheme:light){:root{
- color-scheme:light;--bg:#eef5f1;--panel:#fff;--panel2:#f4faf6;--ink:#10281d;--muted:#52695d;
- --g:#067a4b;--g2:#0b9560;--on-g:#fff;--gl:6,122,75;--amber:#a05200;--red:#c62828;
- --line:rgba(6,122,75,.18);--line2:rgba(6,122,75,.45)}}
+  color-scheme:light;--bg:#eef5f1;--panel:#fff;--panel2:#f4faf6;--ink:#10281d;--muted:#52695d;
+  --g:#067a4b;--g2:#0b9560;--on-g:#fff;--gl:6,122,75;--amber:#a05200;--red:#c62828;
+  --line:rgba(6,122,75,.18);--line2:rgba(6,122,75,.45);--shadow:0 12px 28px -16px rgba(16,40,29,.28)}}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans);-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-tap-highlight-color:transparent}
+body{background-image:radial-gradient(640px 240px at 50% -90px,rgba(var(--gl),.13),transparent 70%)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--g);outline-offset:2px}
 [hidden]{display:none!important}
 .wrap{width:min(960px,100%);margin:0 auto;padding:0 16px}
-
 /* login */
 #login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
-.lbox{width:min(380px,100%);padding:26px 22px;border:1px solid var(--line2);border-radius:16px;background:var(--panel)}
-.lbox h1{margin:0 0 4px;font:700 1.25rem var(--mono)}
+.lbox{width:min(400px,100%);padding:30px 24px 26px;border:1px solid var(--line2);border-radius:var(--r-lg);background:var(--panel);box-shadow:var(--shadow);text-align:center}
+.llogo{width:76px;height:76px;display:block;margin:0 auto 14px;border:1px solid var(--line2);border-radius:20px;object-fit:cover;background:var(--panel2)}
+.lbox .lsub{margin:0 0 2px;color:var(--g);font:700 .74rem var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.lbox h1{margin:0 0 4px;font:700 1.35rem var(--mono);letter-spacing:.02em}
+.lbox .laddr{margin:0 0 18px;color:var(--muted);font-size:.82rem}
 .lbox p{margin:0 0 18px;color:var(--muted);font-size:.9rem}
-
+.lbox .f{text-align:left}
 /* form */
 label{display:block;margin:0 0 5px;color:var(--muted);font-size:.8rem}
 .f{margin:0 0 14px}
-input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--g)}
+input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(var(--gl),.15)}
 textarea{min-height:76px;resize:vertical}
-.chk{display:flex;align-items:center;gap:8px;margin:0 0 16px;color:var(--muted);font-size:.85rem}
+.chk{display:flex;align-items:center;gap:8px;margin:0 0 16px;color:var(--muted);font-size:.85rem;text-align:left}
 .chk input{width:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:10px;background:transparent;color:var(--g);font:700 .85rem var(--mono)}
-.btn.main{background:var(--g);border-color:var(--g);color:var(--on-g)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:1px solid var(--line2);border-radius:12px;background:transparent;color:var(--g);font:700 .88rem var(--mono)}
+.btn.main{background:var(--g);border-color:var(--g);color:var(--on-g);box-shadow:0 8px 20px -8px rgba(var(--gl),.55)}
 .btn.warn{color:var(--red);border-color:rgba(255,95,87,.45)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.full{width:100%}
+.btn.mini{min-height:38px;padding:0 14px;font-size:.78rem}
 .err{min-height:1.3em;margin:10px 0 0;color:var(--red);font-size:.85rem}
-
 /* app bar */
-header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar .row{display:flex;align-items:center;gap:10px}
-.bar h1{margin:0;font:700 1.05rem var(--mono);flex:1}
+header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 0 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .row{display:flex;align-items:center;gap:12px}
+.brand{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px}
+.blogo{width:46px;height:46px;flex:0 0 auto;border:1px solid var(--line2);border-radius:13px;object-fit:cover;background:var(--panel2)}
+.btext{min-width:0}
+.bar h1{margin:0;font:700 1.05rem var(--mono);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar h1 small{color:var(--muted);font-weight:500;margin-left:6px}
-.ib{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--g)}
+.baddr{margin:1px 0 0;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--g)}
+.ib:hover{border-color:var(--line2)}
 .ib.spin svg{animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:6px;margin:12px 0 0;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.tab{flex:1;min-height:38px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:700 .82rem var(--sans);padding:0 4px}
+.tab.on{background:var(--g);color:var(--on-g)}
 .search{margin:10px 0 0}
 .chips{display:flex;gap:8px;margin:10px 0 0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:.8rem}
+.chip{flex:0 0 auto;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:.8rem}
 .chip.on{border-color:var(--g);background:rgba(var(--gl),.12);color:var(--g)}
 #net{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:rgba(255,180,84,.12);color:var(--amber);font-size:.8rem}
-
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 2px}
+@media(max-width:640px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel)}
+.stat b{display:block;font:700 1.45rem var(--mono);line-height:1.2}
+.stat span{color:var(--muted);font-size:.74rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.stat.s1 b{color:#2196f3}.stat.s2 b{color:#ff9800}.stat.s3 b{color:#4caf50}.stat.s4 b{color:#9c27b0}
 /* list */
-#list{display:grid;gap:10px;padding:14px 0 110px}
+#list{display:grid;gap:12px;padding:14px 0 110px}
 @media(min-width:720px){#list{grid-template-columns:1fr 1fr}}
-.card{display:flex;align-items:stretch;gap:8px;position:relative;width:100%;padding:14px 8px 14px 18px;border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden;cursor:pointer;text-align:left}
+.card{display:flex;align-items:stretch;gap:8px;position:relative;width:100%;padding:16px 10px 16px 20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);overflow:hidden;cursor:pointer;text-align:left;box-shadow:0 2px 12px -8px rgba(0,0,0,.55);transition:border-color .15s,transform .15s}
 .card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 4px 4px 0;background:var(--c,var(--muted))}
-.card:hover{border-color:var(--line2)}
+.card:hover{border-color:var(--line2);transform:translateY(-1px)}
 .cmain{flex:1 1 auto;min-width:0}
 .card .t{display:flex;gap:10px;align-items:center;margin:0 0 4px}
 .card .id{font:700 .85rem var(--mono);color:#22b8cf}
 .pill{padding:5px 13px;border-radius:999px;background:var(--c,var(--muted));color:#000;font:800 .68rem var(--sans);letter-spacing:.02em;white-space:nowrap}
-.card .n{font-weight:700;font-size:1.15rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .n{font-weight:700;font-size:1.18rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .d{color:var(--muted);font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .info{margin-top:6px;font-size:.82rem;font-weight:600}
 .info.warn{color:var(--amber)}.info.ok{color:#4caf50}.info.bad{color:var(--red)}
+.price{margin-top:8px;font:700 1.05rem var(--mono);color:var(--g)}
+.price .lunas{margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(var(--gl),.14);color:var(--g);font:700 .68rem var(--sans);vertical-align:2px}
+.checked{margin-top:6px;font-size:.78rem;color:var(--muted)}
 .card .u{display:flex;align-items:center;gap:7px;margin-top:8px;color:var(--muted);font-size:.85rem}
 .card .u svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-.cact{flex:0 0 auto;width:84px;display:flex;flex-direction:column;justify-content:space-around;align-items:center}
-.ca{min-height:32px;padding:4px 6px;border:0;background:none;font:800 .74rem var(--sans);letter-spacing:.1em}
-.ca.pesan{color:#22d3ee}.ca.struk{color:#a855f7}.ca.ingat{color:var(--amber)}
+.cact{flex:0 0 auto;width:96px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}
+.ca{min-height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font:800 .72rem var(--sans);letter-spacing:.06em}
+.ca.pesan{color:#22d3ee;border-color:rgba(34,211,238,.35)}.ca.struk{color:#c084fc;border-color:rgba(168,85,247,.35)}.ca.ingat{color:var(--amber);border-color:rgba(255,180,84,.35)}
 .ca:active{opacity:.55}
-.empty{grid-column:1/-1;padding:34px 10px;text-align:center;color:var(--muted)}
-#fab{position:fixed;right:max(16px,calc(50% - 464px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:12;min-height:52px;padding:0 20px;border:0;border-radius:14px;background:var(--g);color:var(--on-g);font:700 .9rem var(--mono);box-shadow:0 10px 26px -8px rgba(var(--gl),.55)}
-
+.empty{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--r-lg);background:var(--panel)}
+.empty b{display:block;margin-bottom:6px;color:var(--ink);font-size:1.02rem}
+#fab{position:fixed;right:max(16px,calc(50% - 464px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:12;min-height:54px;padding:0 22px;border:0;border-radius:16px;background:var(--g);color:var(--on-g);font:700 .92rem var(--mono);box-shadow:0 12px 28px -8px rgba(var(--gl),.55)}
 /* sheet */
 #ov{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
 @media(min-width:720px){#ov{align-items:center}}
-.sheet{width:min(560px,100%);max-height:92dvh;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line2);border-radius:18px 18px 0 0;background:var(--panel);animation:up .22s ease-out}
-@media(min-width:720px){.sheet{border-radius:18px}}
+.sheet{width:min(560px,100%);max-height:92dvh;overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line2);border-radius:20px 20px 0 0;background:var(--panel);animation:up .22s ease-out}
+@media(min-width:720px){.sheet{border-radius:20px}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}.ib.spin svg{animation:none}}
-.sheet h2{margin:0 0 14px;font:700 1.05rem var(--mono)}
+.sheet h2{margin:0 0 16px;font:700 1.1rem var(--mono)}
 .sheet h2 span{color:var(--g)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:420px){.two{grid-template-columns:1fr}}
 .sts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.acts .btn{flex:1 1 140px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.acts .btn{flex:1 1 140px;min-height:48px}
 .done{text-align:center;padding:8px 0}
 .done .big{margin:10px 0;font:700 2rem var(--mono);color:var(--g)}
 .done p{margin:0 0 16px;color:var(--muted)}
@@ -117,9 +140,8 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .sug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .sug .chip{padding:4px 10px;font-size:.74rem}
 .stamp b.ok{color:var(--g)}.stamp b.no{color:var(--red)}
-
 /* form servis baru */
-.sec{margin:0 0 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.sec{margin:0 0 12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
 .sec h3{margin:0 0 12px;padding-left:8px;border-left:3px solid var(--g);font:700 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
 .sec input,.sec textarea,.sec select{background:var(--panel)}
 .sec .f{margin:0 0 10px}
@@ -131,7 +153,7 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .ph{display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--line2);border-radius:12px;background:var(--panel) center/cover no-repeat;font-size:1.8rem;color:var(--muted);cursor:pointer}
 .ph.on span{display:none}
 .phl{margin:4px 0 0;text-align:center;font-size:.78rem;color:var(--muted)}
-.it{margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.it{margin:0 0 10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .it .itop{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font:700 .72rem var(--mono);color:var(--g)}
 .it .x{border:0;background:none;color:var(--red);font-size:1.4rem;line-height:1;padding:0 4px}
 .it .chips{margin:0 0 8px}
@@ -146,19 +168,54 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .ck input{width:20px;height:20px;accent-color:var(--g)}
 .ph.sv::after{content:"\2714  Tersimpan";font-size:.8rem;color:var(--g)}
 .sec textarea{min-height:0}
+.stock-hint{margin-top:6px;font-size:.78rem;color:var(--muted)}
+.stock-hint.ok{color:var(--g)}
+.stock-hint.bad{color:var(--red);font-weight:700}
 #ask{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(94%,440px);padding:12px 14px;border:1px solid var(--g);border-radius:14px;background:var(--panel);box-shadow:0 12px 32px rgba(0,0,0,.55)}
 #ask p{margin:0 0 10px;font-size:.88rem}
 #ask div{display:flex;gap:8px}
 #ask .btn{flex:1;min-height:40px;padding:0 10px}
 @keyframes fl{0%,60%{box-shadow:0 0 0 2px var(--g)}100%{box-shadow:0 0 0 2px transparent}}
 .sec.flash{animation:fl 1.6s ease-out}
+/* tampilan baru: stok, keuangan, aktivitas */
+.view{padding:16px 0 110px}
+.view h2{margin:4px 0 4px;font:700 1.15rem var(--mono)}
+.view .vsub{margin:0 0 16px;color:var(--muted);font-size:.88rem}
+.vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.vhead .btn{flex:0 0 auto}
+.stock-row,.ops-row,.act-row{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);margin-bottom:10px}
+.sinfo{flex:1 1 auto;min-width:0}
+.sname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smeta{color:var(--muted);font-size:.82rem;margin-top:3px}
+.smeta b{color:var(--ink)}
+.qty{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.qbtn{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font:700 1.05rem var(--mono);color:var(--g)}
+.qval{min-width:42px;text-align:center;font:700 1rem var(--mono)}
+.low{color:var(--red);font-weight:700}
+.lowtag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(255,95,87,.14);color:var(--red);font:700 .66rem var(--sans);vertical-align:2px}
+.fin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+@media(max-width:640px){.fin-grid{grid-template-columns:repeat(2,1fr)}}
+.fin-card{padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel)}
+.fin-card span{display:block;color:var(--muted);font-size:.74rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.fin-card b{display:block;margin-top:5px;font:700 1.2rem var(--mono);word-break:break-word}
+.fin-card.pos b{color:var(--g)}
+.fin-card.neg b{color:var(--red)}
+.formula{margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel2);font-size:.86rem;color:var(--muted);line-height:1.7}
+.formula b{color:var(--ink)}
+.fin-sec{margin:4px 0 12px;font:700 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
+.kat{padding:3px 9px;border-radius:999px;background:rgba(var(--gl),.12);color:var(--g);font:700 .7rem var(--sans)}
+.ops-amt{flex:0 0 auto;font:700 .95rem var(--mono);color:var(--ink)}
+.act-time{flex:0 0 auto;color:var(--muted);font-size:.8rem;text-align:right}
 </style>
 </head>
 <body>
 
 <section id="login" hidden>
   <form class="lbox" id="lform" autocomplete="off">
-    <h1>R-Phone Servis</h1>
+    <img src="logo.png" class="llogo" alt="Logo R PHONE REPAIR" onerror="this.remove()"/>
+    <p class="lsub">Admin Servis HP</p>
+    <h1>R PHONE REPAIR</h1>
+    <p class="laddr">Jl. Merdeka Tegalaya &middot; dekat SMK 4, Kota Sukabumi</p>
     <p>Masuk untuk mengelola data servis.</p>
     <div class="f" id="urlf" hidden><label for="lurl">URL Web App (Apps Script)</label><input id="lurl" type="url" placeholder="https://script.google.com/macros/s/.../exec"/></div>
     <div class="f"><label for="lpin">PIN admin</label><input id="lpin" type="password" inputmode="text" autocomplete="current-password"/></div>
@@ -171,16 +228,34 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 <section id="app" hidden>
   <header class="bar"><div class="wrap">
     <div class="row">
-      <h1>Servis<small id="cnt"></small></h1>
+      <div class="brand">
+        <img src="logo.png" class="blogo" alt="Logo R PHONE REPAIR" onerror="this.remove()"/>
+        <div class="btext">
+          <h1>R PHONE REPAIR<small id="cnt"></small></h1>
+          <p class="baddr">Jl. Merdeka Tegalaya &middot; dekat SMK 4, Kota Sukabumi</p>
+        </div>
+      </div>
       <button class="ib" id="sync" aria-label="Muat ulang data"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button>
       <button class="ib" id="cfg" aria-label="Pengaturan toko"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="ib" id="out" aria-label="Keluar"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
     </div>
-    <div class="search"><input id="q" type="search" placeholder="Cari ID, nama, perangkat, atau HP" aria-label="Cari servis"/></div>
+      <nav class="tabs" role="tablist" aria-label="Menu utama">
+        <button type="button" class="tab on" id="tab-servis" data-tab="servis" role="tab" aria-selected="true">Servis</button>
+        <button type="button" class="tab" id="tab-stok" data-tab="stok" role="tab" aria-selected="false">Stok</button>
+        <button type="button" class="tab" id="tab-keuangan" data-tab="keuangan" role="tab" aria-selected="false">Keuangan</button>
+        <button type="button" class="tab" id="tab-aktivitas" data-tab="aktivitas" role="tab" aria-selected="false">Aktivitas</button>
+      </nav>
+    <div class="search" id="searchbox"><input id="q" type="search" placeholder="Cari ID, nama, perangkat, atau HP" aria-label="Cari servis"/></div>
     <div class="chips" id="chips"></div>
     <div id="net" hidden>Offline. Menampilkan data terakhir, perubahan belum bisa disimpan.</div>
   </div></header>
-  <main class="wrap"><div id="list"></div></main>
+  <main class="wrap">
+    <section id="stats" class="stats" aria-label="Ringkasan servis"></section>
+    <div id="list"></div>
+    <div id="view-stok" class="view" hidden></div>
+    <div id="view-keuangan" class="view" hidden></div>
+    <div id="view-aktivitas" class="view" hidden></div>
+  </main>
   <button id="fab">+ Servis baru</button>
 </section>
 
@@ -291,6 +366,7 @@ async function load(manual){
     items = j.items; statuses = j.statuses;
     if(j.settings && Object.keys(j.settings).length) setShop(j.settings);
     LS.set('rp_cache', JSON.stringify({items, statuses}));
+    try{ const cj = await api({action:'checks'}); if(cj && Array.isArray(cj.checks) && cj.checks.length) saveChecks(cj.checks); }catch(e){ /* server belum menyediakan log cek: abaikan */ }
     $('#net').hidden = true; render();
     if(manual) toast('Data diperbarui');
   }catch(e){
@@ -330,6 +406,8 @@ function cardHtml(i){
     '<div class="n">'+h(i.nama||'(tanpa nama)')+'</div>'+
     '<div class="d">'+h(i.perangkat)+(i.keluhan?' - '+h(i.keluhan):'')+'</div>'+
     infoLine(i)+
+    (i.biaya?'<div class="price">'+h(rp(i.biaya))+(i.lunas==='Ya'||i.lunas===true?' <span class="lunas">LUNAS</span>':'')+'</div>':'')+
+    (i.lastChecked?'<div class="checked">Terakhir dicek: '+h(rel(i.lastChecked)||fdt(i.lastChecked))+(i.checkCount?' &middot; '+h(i.checkCount)+'x dicek':'')+'</div>':'')+
     '<div class="u">'+CAL+h(tgl)+'</div></div>'+
     '<div class="cact"><button type="button" class="ca pesan" data-x="wa" data-id="'+h(i.id)+'">PESAN</button>'+
     '<button type="button" class="ca struk" data-x="nota" data-id="'+h(i.id)+'">STRUK</button>'+
@@ -354,6 +432,7 @@ function renderChips(){
 }
 function render(){
   renderChips();
+  renderStats();
   const q = query.trim().toLowerCase();
   const rows = items.filter(i =>
     (!filter || i.status === filter) &&
@@ -361,6 +440,7 @@ function render(){
   $('#cnt').textContent = rows.length === items.length ? items.length : rows.length + '/' + items.length;
   $('#list').innerHTML = rows.length ? rows.map(cardHtml).join('')
     : '<div class="empty">'+(items.length ? 'Tidak ada servis yang cocok.' : 'Belum ada servis. Tekan "Servis baru" untuk mulai.')+'</div>';
+  if(typeof refreshActiveView==='function') refreshActiveView();
 }
 
 /* ---------- sheet ---------- */
@@ -766,6 +846,248 @@ $('#lform').addEventListener('submit', async e => {
 });
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ================================================================
+   FITUR BARU (v2): tab navigasi, statistik, stok, keuangan,
+   aktivitas cek status. Semua memakai ID / key localStorage baru
+   dan TIDAK mengubah fungsi, ID, atau panggilan API lama.
+   ================================================================ */
+
+/* ---------- statistik dashboard (diisi dari render()) ---------- */
+function renderStats(){
+  const st = $('#stats'); if(!st) return;
+  const c = s => items.filter(i=>i.status===s).length;
+  const total = items.length, masuk = c('Masuk')+c('Dicek'),
+        kerja = c('Menunggu sparepart')+c('Dikerjakan'),
+        selesai = c('Selesai'), diambil = c('Sudah diambil');
+  st.innerHTML =
+    '<div class="stat"><b>'+total+'</b><span>Total servis</span></div>'+
+    '<div class="stat s1"><b>'+masuk+'</b><span>Masuk / dicek</span></div>'+
+    '<div class="stat s2"><b>'+kerja+'</b><span>Dikerjakan</span></div>'+
+    '<div class="stat s3"><b>'+selesai+'</b><span>Selesai</span></div>'+
+    '<div class="stat s4"><b>'+diambil+'</b><span>Sudah diambil</span></div>';
+}
+
+/* ---------- tab navigasi ---------- */
+var currentTab = 'servis';
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(b=>{
+    const on = b.dataset.tab===tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on?'true':'false');
+  });
+  const isServis = tab==='servis';
+  $('#list').hidden = !isServis;
+  const st = $('#stats'); if(st) st.hidden = !isServis;
+  const sb = $('#searchbox'); if(sb) sb.hidden = !isServis;
+  $('#chips').hidden = !isServis;
+  $('#fab').hidden = !isServis;
+  $('#view-stok').hidden = tab!=='stok';
+  $('#view-keuangan').hidden = tab!=='keuangan';
+  $('#view-aktivitas').hidden = tab!=='aktivitas';
+  if(tab==='stok') renderStock();
+  if(tab==='keuangan') renderFinance();
+  if(tab==='aktivitas') renderActivity();
+}
+function refreshActiveView(){
+  if(currentTab==='stok') renderStock();
+  else if(currentTab==='keuangan') renderFinance();
+  else if(currentTab==='aktivitas') renderActivity();
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-tab]');
+  if(b) switchTab(b.dataset.tab);
+});
+
+/* ---------- stok sparepart (localStorage rp_stock) ---------- */
+function loadStock(){
+  try{
+    const a = JSON.parse(LS.get('rp_stock')||'null');
+    if(Array.isArray(a)) return a;
+  }catch(e){}
+  return P_PART.map((p,i)=>({id:'def-'+i, part:p, qty:0, modal:0, jual:0}));
+}
+let stock = loadStock();
+function saveStock(){ LS.set('rp_stock', JSON.stringify(stock)); }
+function stockById(id){ return stock.find(s=>String(s.id)===String(id)); }
+function stockOf(part){
+  const k = String(part||'').trim().toLowerCase();
+  return k ? stock.find(s=>String(s.part||'').trim().toLowerCase()===k) : null;
+}
+function renderStock(){
+  const v = $('#view-stok'); if(!v) return;
+  const low = stock.filter(s=>num(s.qty)<=2);
+  const rows = stock.map(s=>{
+    const q = num(s.qty), isLow = q<=2;
+    return '<div class="stock-row"><div class="sinfo"><div class="sname">'+h(s.part)+(isLow?'<span class="lowtag">STOK MENIPIS</span>':'')+'</div>'+
+    '<div class="smeta">Modal <b>'+h(rp(s.modal)||'Rp 0')+'</b> &middot; Jual <b>'+h(rp(s.jual)||'Rp 0')+'</b>'+(isLow?' &middot; <span class="low">Sisa '+q+'</span>':'')+'</div></div>'+
+    '<div class="qty"><button type="button" class="qbtn" data-x="stock-dec" data-id="'+h(s.id)+'" aria-label="Kurangi stok '+h(s.part)+'">&minus;</button><span class="qval">'+q+'</span><button type="button" class="qbtn" data-x="stock-inc" data-id="'+h(s.id)+'" aria-label="Tambah stok '+h(s.part)+'">+</button></div>'+
+    '<button type="button" class="btn mini" data-x="stock-edit" data-id="'+h(s.id)+'">Ubah</button>'+
+    '<button type="button" class="btn mini warn" data-x="stock-del" data-id="'+h(s.id)+'">Hapus</button></div>';
+  }).join('');
+  v.innerHTML = '<div class="vhead"><div><h2>Stok Sparepart</h2><p class="vsub">Stok menipis bila jumlah &le; 2. Stok tidak otomatis berkurang saat servis disimpan.</p></div>'+
+    '<button type="button" class="btn main" data-x="stock-add">+ Tambah part</button></div>'+
+    (low.length?'<div class="formula"><b>Peringatan:</b> '+low.length+' part stok menipis: '+low.map(s=>h(s.part)+' ('+num(s.qty)+')').join(', ')+'.</div>':'')+
+    (rows || '<div class="empty"><b>Belum ada stok</b>Tekan "Tambah part" untuk mulai mencatat sparepart.</div>');
+}
+function openStockForm(id){
+  const s = id ? stockById(id) : null;
+  openSheet('<h2>'+(s?'Ubah part':'Tambah part')+'</h2>'+
+    '<div class="f"><label for="st-part">Nama part</label><input id="st-part" list="dl-p" autocomplete="off" placeholder="Contoh: LCD" value="'+h(s?s.part:'')+'"/></div>'+
+    '<div class="pair"><div class="f"><label for="st-qty">Jumlah stok</label><input id="st-qty" inputmode="numeric" value="'+(s?num(s.qty):'')+'"/></div>'+
+    '<div class="f"><label for="st-modal">Harga beli / modal (Rp)</label><input id="st-modal" inputmode="numeric" value="'+(s?num(s.modal):'')+'"/></div></div>'+
+    '<div class="f"><label for="st-jual">Harga jual (Rp)</label><input id="st-jual" inputmode="numeric" value="'+(s?num(s.jual):'')+'"/></div>'+
+    '<input type="hidden" id="st-id" value="'+h(s?s.id:'')+'"/>'+
+    '<p class="hint">Harga modal dipakai untuk mengisi otomatis kolom Modal Part di form servis.</p>'+
+    '<div class="acts"><button class="btn" data-x="close">Batal</button><button class="btn main" data-x="stock-save">Simpan part</button></div>');
+}
+function saveStockForm(){
+  const part = val('st-part').trim();
+  if(!part) return toast('Isi nama part dulu', true);
+  const id = val('st-id'), rec = {id: id || ('st-'+Date.now()), part, qty:num(val('st-qty')), modal:num(val('st-modal')), jual:num(val('st-jual'))};
+  const k = stock.findIndex(s=>String(s.id)===String(rec.id));
+  if(k>=0) stock[k]=rec; else stock.push(rec);
+  saveStock(); closeSheet(); renderStock(); toast('Stok tersimpan');
+}
+function bumpStock(id,d){
+  const s = stockById(id); if(!s) return;
+  s.qty = Math.max(0, num(s.qty)+d); saveStock(); renderStock();
+}
+function removeStock(id){
+  stock = stock.filter(s=>String(s.id)!==String(id)); saveStock(); renderStock(); toast('Part dihapus dari stok');
+}
+/* Isi otomatis harga modal + info sisa stok saat memilih part di form servis */
+function partStockHint(input){
+  const row = input.closest('.it'); if(!row) return;
+  const s = stockOf(input.value);
+  let hint = row.querySelector('.stock-hint');
+  if(!hint){ hint = document.createElement('div'); hint.className='stock-hint'; input.closest('.f').appendChild(hint); }
+  const modal = row.querySelector('.i-modal');
+  if(s){
+    if(modal && !num(modal.value) && num(s.modal)) modal.value = num(s.modal);
+    if(num(s.qty)<=0){ hint.textContent='Stok '+s.part+' habis (0). Lanjutkan hanya bila part tersedia.'; hint.className='stock-hint bad'; }
+    else { hint.textContent='Stok '+s.part+': '+num(s.qty)+' tersedia \u00b7 Modal '+rp(s.modal); hint.className='stock-hint ok'; }
+    calc();
+  } else {
+    hint.textContent=''; hint.className='stock-hint';
+  }
+}
+document.addEventListener('input', e=>{ if(e.target.classList && e.target.classList.contains('i-part')) partStockHint(e.target); });
+document.addEventListener('change', e=>{ if(e.target.classList && e.target.classList.contains('i-part')) partStockHint(e.target); });
+
+/* ---------- keuangan: laba rugi + biaya operasional (localStorage rp_ops) ---------- */
+function loadOps(){
+  try{ const a=JSON.parse(LS.get('rp_ops')||'null'); if(Array.isArray(a)) return a; }catch(e){}
+  return [];
+}
+let ops = loadOps();
+function saveOps(){ LS.set('rp_ops', JSON.stringify(ops)); }
+const fmtRp = n => 'Rp ' + (Number(n)||0).toLocaleString('id-ID');
+const monthKey = iso => { const d=new Date(iso); return isNaN(d)?'':d.toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).slice(0,7); };
+const CUR_MONTH = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).slice(0,7);
+const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function doneItems(){ return items.filter(i=>i.status==='Selesai'||i.status==='Sudah diambil'); }
+function finCalc(list){
+  let pend=0, modal=0, dis=0;
+  list.forEach(it=>{
+    pend += num(it.biaya); dis += num(it.diskon);
+    parseItems(it).forEach(x=>{ modal += Number(x.modal)||0; });
+  });
+  return {pend, modal, dis, count:list.length, kotor:pend-modal};
+}
+function opsTotal(list){ return list.reduce((a,o)=>a+num(o.jumlah),0); }
+function renderFinance(){
+  const v=$('#view-keuangan'); if(!v) return;
+  const all=finCalc(doneItems());
+  const mItems=doneItems().filter(it=>monthKey(it.selesai||it.update||it.masuk)===CUR_MONTH);
+  const m=finCalc(mItems);
+  const opsAll=opsTotal(ops), opsM=opsTotal(ops.filter(o=>String(o.tgl||'').slice(0,7)===CUR_MONTH));
+  const bersih=all.kotor-opsAll, bersihM=m.kotor-opsM;
+  const avg = all.count? Math.round(all.kotor/all.count):0;
+  const mn = MONTH_NAMES[Number(CUR_MONTH.slice(5,7))-1]+' '+CUR_MONTH.slice(0,4);
+  const card=(label,val,cls)=>'<div class="fin-card'+(cls?' '+cls:'')+'"><span>'+label+'</span><b>'+val+'</b></div>';
+  const opsRows = ops.slice().sort((a,b)=>String(b.tgl).localeCompare(String(a.tgl))).map(o=>
+    '<div class="ops-row"><div class="sinfo"><div class="sname">'+h(o.ket||'(tanpa keterangan)')+'</div><div class="smeta">'+h(o.tgl||'')+' &middot; <span class="kat">'+h(o.kat||'Lainnya')+'</span></div></div>'+
+    '<b class="ops-amt">'+fmtRp(o.jumlah)+'</b>'+
+    '<button type="button" class="btn mini warn" data-x="ops-del" data-id="'+h(o.id)+'">Hapus</button></div>').join('');
+  v.innerHTML =
+  '<div class="vhead"><div><h2>Keuangan</h2><p class="vsub">Laba dihitung dari servis berstatus Selesai dan Sudah diambil. Servis Batal tidak dihitung.</p></div>'+
+  '<button type="button" class="btn main" data-x="ops-add">+ Tambah biaya</button></div>'+
+  '<p class="formula"><b>Rumus:</b> Laba Kotor = Pendapatan &minus; Modal Part &nbsp;&middot;&nbsp; <b>Laba Bersih = Laba Kotor &minus; Biaya Operasional</b><br/>Pendapatan = total biaya bersih (setelah diskon) servis Selesai / Sudah diambil. Modal Part = total modal part dari rincian tiap servis tersebut.</p>'+
+  '<h3 class="fin-sec">Bulan berjalan &middot; '+h(mn)+'</h3>'+
+  '<div class="fin-grid">'+card('Pendapatan',fmtRp(m.pend))+card('Modal part',fmtRp(m.modal))+card('Biaya operasional',fmtRp(opsM))+card('Laba bersih',fmtRp(bersihM),bersihM>=0?'pos':'neg')+'</div>'+
+  '<h3 class="fin-sec">Total semua waktu</h3>'+
+  '<div class="fin-grid">'+card('Pendapatan',fmtRp(all.pend))+card('Modal part',fmtRp(all.modal))+card('Biaya operasional',fmtRp(opsAll))+card('Laba bersih',fmtRp(bersih),bersih>=0?'pos':'neg')+'</div>'+
+  '<div class="fin-grid">'+card('Servis selesai / diambil', String(all.count))+card('Total diskon',fmtRp(all.dis))+card('Laba kotor',fmtRp(all.kotor),all.kotor>=0?'pos':'neg')+card('Rata-rata laba / servis',fmtRp(avg),avg>=0?'pos':'neg')+'</div>'+
+  '<h3 class="fin-sec">Biaya operasional</h3>'+
+  (opsRows || '<div class="empty"><b>Belum ada biaya operasional</b>Tekan "Tambah biaya" untuk mencatat listrik, sewa, gaji, dan lainnya.</div>');
+}
+function openOpsForm(){
+  const today = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+  openSheet('<h2>Tambah biaya operasional</h2>'+
+    '<div class="f"><label for="op-tgl">Tanggal</label><input id="op-tgl" type="date" value="'+today+'"/></div>'+
+    '<div class="f"><label for="op-ket">Keterangan</label><input id="op-ket" autocomplete="off" placeholder="Contoh: Listrik bulan ini"/></div>'+
+    '<div class="f"><label for="op-kat">Kategori</label><select id="op-kat">'+['Listrik','Sewa','Gaji','Transport','Lainnya'].map(k=>'<option>'+k+'</option>').join('')+'</select></div>'+
+    '<div class="f"><label for="op-jumlah">Jumlah (Rp)</label><input id="op-jumlah" inputmode="numeric" placeholder="0"/></div>'+
+    '<div class="acts"><button class="btn" data-x="close">Batal</button><button class="btn main" data-x="ops-save">Simpan biaya</button></div>');
+}
+function saveOpsForm(){
+  const ket = val('op-ket').trim(), jumlah = num(val('op-jumlah'));
+  if(!ket) return toast('Isi keterangan biaya dulu', true);
+  if(!jumlah) return toast('Isi jumlah biaya dulu', true);
+  ops.push({id:'op-'+Date.now(), tgl:val('op-tgl')||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}), ket, kat:val('op-kat')||'Lainnya', jumlah});
+  saveOps(); closeSheet(); renderFinance(); toast('Biaya operasional tersimpan');
+}
+function removeOps(id){
+  ops = ops.filter(o=>String(o.id)!==String(id)); saveOps(); renderFinance(); toast('Biaya dihapus');
+}
+
+/* ---------- aktivitas cek status (localStorage rp_checks; log di PWA saja) ----------
+   Log lengkap blog -> Apps Script -> PWA masih butuh perubahan tema Blogger +
+   Code.gs Apps Script di langkah lanjutan. Di sini PWA hanya menampilkan log
+   yang sudah tersedia (dari server bila ada, atau dari localStorage). */
+function loadChecks(){
+  try{ const a=JSON.parse(LS.get('rp_checks')||'null'); if(Array.isArray(a)) return a; }catch(e){}
+  return [];
+}
+function saveChecks(list){
+  const norm = list.map(c=>({id:String(c.id||c.serviceId||''), nama:c.nama||c.name||'', status:c.status||'', waktu:c.waktu||c.time||c.checkedAt||c.t||''})).filter(c=>c.id);
+  norm.sort((a,b)=>new Date(b.waktu)-new Date(a.waktu));
+  const out = norm.slice(0,100);
+  LS.set('rp_checks', JSON.stringify(out));
+  return out;
+}
+function renderActivity(){
+  const v=$('#view-aktivitas'); if(!v) return;
+  const list = loadChecks();
+  const rows = list.map(c=>{
+    const t = c.waktu ? (rel(c.waktu) || fdt(c.waktu)) : '-';
+    const col = ST_COLOR[c.status] || '#7f9b8e';
+    return '<div class="act-row"><div class="sinfo"><div class="sname">#'+h(c.id)+' &middot; '+h(c.nama||'(tanpa nama)')+'</div>'+
+    '<div class="smeta">Status saat dicek: <b style="color:'+col+'">'+h(c.status||'-')+'</b></div></div>'+
+    '<div class="act-time">'+h(t)+'</div></div>';
+  }).join('');
+  v.innerHTML = '<div class="vhead"><div><h2>Aktivitas Cek Status</h2><p class="vsub">Daftar cek status pelanggan terbaru. Tanpa WA otomatis &mdash; hanya log.</p></div></div>'+
+  '<p class="formula"><b>Catatan:</b> log ini tampil bila server sudah menyediakan daftar cek (action checks) atau bila sudah tersimpan di perangkat ini. Pencatatan lengkap dari blog ke Apps Script ke PWA masih butuh perubahan tema Blogger + Code.gs Apps Script di langkah lanjutan.</p>'+
+  (rows || '<div class="empty"><b>Belum ada yang cek status</b>Log cek status pelanggan akan muncul di sini begitu tersedia.</div>');
+}
+
+/* ---------- handler klik untuk data-x baru (listener terpisah; handler lama tidak disentuh) ---------- */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-x]'); if(!t) return;
+  const x = t.dataset.x;
+  if(x==='stock-add') return openStockForm();
+  if(x==='stock-edit') return openStockForm(t.dataset.id);
+  if(x==='stock-save') return saveStockForm();
+  if(x==='stock-inc') return bumpStock(t.dataset.id, 1);
+  if(x==='stock-dec') return bumpStock(t.dataset.id, -1);
+  if(x==='stock-del'){ if(confirm('Hapus part ini dari stok?')) removeStock(t.dataset.id); return; }
+  if(x==='ops-add') return openOpsForm();
+  if(x==='ops-save') return saveOpsForm();
+  if(x==='ops-del'){ if(confirm('Hapus biaya operasional ini?')) removeOps(t.dataset.id); return; }
+});
+
 if(pin && url) showApp(); else showLogin('');
 </script>
 </body>
