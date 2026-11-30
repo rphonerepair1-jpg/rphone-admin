@@ -183,7 +183,7 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .view .vsub{margin:0 0 16px;color:var(--muted);font-size:.88rem}
 .vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
 .vhead .btn{flex:0 0 auto}
-.stock-row,.ops-row,.act-row{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);margin-bottom:10px}
+.stock-row,.ops-row,.act-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);margin-bottom:10px}
 .sinfo{flex:1 1 auto;min-width:0}
 .sname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .smeta{color:var(--muted);font-size:.82rem;margin-top:3px}
@@ -206,6 +206,20 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .kat{padding:3px 9px;border-radius:999px;background:rgba(var(--gl),.12);color:var(--g);font:700 .7rem var(--sans)}
 .ops-amt{flex:0 0 auto;font:700 .95rem var(--mono);color:var(--ink)}
 .act-time{flex:0 0 auto;color:var(--muted);font-size:.8rem;text-align:right}
+/* stok di HP: info di baris atas, tombol jumlah + Ubah/Hapus di baris bawah, tidak meluber */
+@media(max-width:640px){
+ .stock-row,.ops-row,.act-row{gap:10px;padding:14px 12px}
+ .sinfo{flex:1 1 100%}
+ .sname{white-space:normal;overflow:visible}
+ .smeta{white-space:normal}
+ .qty{flex:1 1 auto}
+ .qbtn{width:44px;height:44px}
+ .stock-row .btn.mini,.ops-row .btn.mini{flex:1 1 72px;min-height:44px}
+ .vhead .btn.main{width:100%}
+ .pair{grid-template-columns:1fr}
+ .ops-amt{flex:1 1 auto;text-align:right}
+ .act-time{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
