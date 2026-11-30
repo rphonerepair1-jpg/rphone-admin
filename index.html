@@ -472,9 +472,14 @@ function merkOf(it){
   const m = P_MERK.find(x=>x!=='Lainnya' && pf.toLowerCase().startsWith(x.toLowerCase()));
   return m||'';
 }
+function tipeOf(it){
+  if(it.tipe) return it.tipe;
+  const m = merkOf(it), pf = String(it.perangkat||'').trim();
+  return m ? pf.slice(m.length).trim() : pf;
+}
 function tipeByMerk(merk){
-  if(!merk) return uniq(items.map(i=>i.tipe));
-  return uniq(items.filter(i=>merkOf(i)===merk).map(i=>i.tipe));
+  if(!merk) return uniq(items.map(i=>tipeOf(i)));
+  return uniq(items.filter(i=>merkOf(i)===merk).map(i=>tipeOf(i)));
 }
 function refreshTipeList(){
   const d = $('#dl-t'); if(!d) return;
