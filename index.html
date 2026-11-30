@@ -57,6 +57,15 @@ textarea{min-height:76px;resize:vertical}
 .btn.full{width:100%}
 .btn.mini{min-height:38px;padding:0 14px;font-size:.78rem}
 .err{min-height:1.3em;margin:10px 0 0;color:var(--red);font-size:.85rem}
+/* layar loading saat sync pertama: tampil sebelum dashboard */
+#loading{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;text-align:center}
+#loading .llogo{width:84px;height:84px;display:block;margin:0 auto 14px;border:1px solid var(--line2);border-radius:22px;object-fit:cover;background:var(--panel2)}
+#loading h1{margin:0 0 4px;font:700 1.35rem var(--mono);letter-spacing:.02em}
+#loading .lsub{margin:0;color:var(--g);font:700 .74rem var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.load-ring{width:48px;height:48px;margin:24px auto 18px;border-radius:50%;border:4px solid var(--line2);border-top-color:var(--g);animation:sp .9s linear infinite}
+#loadtxt{margin:0;color:var(--ink);font:700 .95rem var(--mono)}
+.loadsub{margin:6px 0 0;color:var(--muted);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){.load-ring{animation:none}}
 /* app bar */
 header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 0 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar .row{display:flex;align-items:center;gap:12px}
@@ -237,6 +246,17 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
     <button class="btn main full" type="submit" id="lgo">Masuk</button>
     <p class="err" id="lerr" role="alert"></p>
   </form>
+</section>
+
+<section id="loading" aria-live="polite">
+  <div>
+    <img src="logo.png" class="llogo" alt="Logo R PHONE REPAIR" onerror="this.remove()"/>
+    <p class="lsub">Admin Servis HP</p>
+    <h1>R PHONE REPAIR</h1>
+    <div class="load-ring" role="progressbar" aria-label="Memuat data"></div>
+    <p id="loadtxt">Memuat data servis…</p>
+    <p class="loadsub">Mohon tunggu sebentar</p>
+  </div>
 </section>
 
 <section id="app" hidden>
@@ -855,15 +875,35 @@ $('#q').addEventListener('input', e => { query = e.target.value; render(); });
 window.addEventListener('online', () => load());
 window.addEventListener('offline', () => $('#net').hidden = false);
 
+/* ---------- layar loading saat sync pertama ---------- */
+const LOAD_MSGS = ['Memuat data servis…','Menyinkronkan dengan server…','Menyiapkan dashboard…'];
+let loadTimer = null;
+function showLoading(){
+  $('#login').hidden = true; $('#app').hidden = true;
+  const l = $('#loading'); if(l) l.hidden = false;
+  const t = $('#loadtxt'); if(t) t.textContent = LOAD_MSGS[0];
+  clearInterval(loadTimer);
+  loadTimer = setInterval(()=>{ const el = $('#loadtxt'); if(el) el.textContent = LOAD_MSGS[(LOAD_MSGS.indexOf(el.textContent)+1)%LOAD_MSGS.length]; }, 1800);
+}
+function hideLoading(){ const l = $('#loading'); if(l) l.hidden = true; clearInterval(loadTimer); }
+
 /* ---------- login ---------- */
 function showLogin(msg){
+  hideLoading();
   $('#app').hidden = true; $('#login').hidden = false;
   $('#urlf').hidden = !(/PASTE/.test(API_URL) && !LS.get('rp_url'));
   $('#lerr').textContent = msg || '';
   $('#lpin').value = ''; setTimeout(()=>$('#lpin').focus(), 50);
 }
 function logout(msg){ pin = ''; SS.del('rp_pin'); LS.del('rp_pin'); showLogin(msg); }
-function showApp(){ $('#login').hidden = true; $('#app').hidden = false; render(); if(!navigator.onLine) $('#net').hidden = false; load(); }
+async function showApp(){
+  showLoading();
+  try{ await Promise.race([load(), new Promise(r=>setTimeout(r,15000))]); }catch(e){}
+  if(!pin) return; /* PIN ditolak saat sync: sudah dialihkan ke layar login */
+  hideLoading();
+  $('#login').hidden = true; $('#app').hidden = false; render();
+  if(!navigator.onLine) $('#net').hidden = false;
+}
 
 $('#lform').addEventListener('submit', async e => {
   e.preventDefault();
