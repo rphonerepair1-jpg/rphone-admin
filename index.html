@@ -465,6 +465,24 @@ const val = id => ($('#'+id)||{}).value || '';
 const GAR_DEF = 'Garansi untuk kerusakan yang sama. Tidak berlaku bila jatuh/terkena air.';
 
 /* satu form untuk servis baru DAN edit (it = data servis saat edit) */
+/* Tipe HP hanya menampilkan tipe yang pernah diinput untuk merk yang dipilih */
+function merkOf(it){
+  if(it.merk) return it.merk;
+  const pf = String(it.perangkat||'').trim();
+  const m = P_MERK.find(x=>x!=='Lainnya' && pf.toLowerCase().startsWith(x.toLowerCase()));
+  return m||'';
+}
+function tipeByMerk(merk){
+  if(!merk) return uniq(items.map(i=>i.tipe));
+  return uniq(items.filter(i=>merkOf(i)===merk).map(i=>i.tipe));
+}
+function refreshTipeList(){
+  const d = $('#dl-t'); if(!d) return;
+  const list = tipeByMerk(val('f-merk'));
+  d.innerHTML = list.map(v=>'<option value="'+h(v)+'">').join('');
+  const t = $('#f-tipe');
+  if(t && t.value && !list.some(v=>v.toLowerCase()===t.value.trim().toLowerCase())) t.value = '';
+}
 function servisForm(it){
   const edit = !!it; it = it || {};
   const sel = (id,ph,list,cur) => { if(cur && list.indexOf(cur)<0) list = list.concat([cur]);
@@ -503,7 +521,7 @@ function servisForm(it){
     '<div class="sec" id="sec-garansi"><h3>Garansi</h3>'+
     '<div class="f"><label for="f-garansi">Garansi (hari)</label><input id="f-garansi" inputmode="numeric" value="'+h(gv)+'"/><div class="sug">'+[0,7,14,30,90].map(n=>'<button type="button" class="chip" data-g="'+n+'">'+(n||'Tanpa')+'</button>').join('')+'</div></div>'+
     '<div class="f"><label for="f-ketgaransi">Syarat garansi</label><textarea id="f-ketgaransi" rows="2">'+h(kv)+'</textarea></div></div>'+
-    dl('dl-n',uniq(items.map(i=>i.nama)))+dl('dl-t',uniq(items.map(i=>i.tipe)))+dl('dl-k',uniq(items.map(i=>i.kerusakan).concat(P_KEL)))+
+    dl('dl-n',uniq(items.map(i=>i.nama)))+dl('dl-t',tipeByMerk(merk))+dl('dl-k',uniq(items.map(i=>i.kerusakan).concat(P_KEL)))+
     dl('dl-p',uniq(P_PART.concat(items.flatMap(i=>{ try{ return JSON.parse(i.items||'[]').map(x=>x.part); }catch(e){ return []; } }))));
 }
 function itemsOf(it){
@@ -674,7 +692,7 @@ document.addEventListener('change', async e => {
   try{ const d = await shrink(e.target.files[0], 1000); foto[k] = d; const p = $('#ph-'+k); p.style.backgroundImage = 'url('+d+')'; p.classList.add('on'); p.classList.remove('sv'); }
   catch(err){ toast('Foto gagal dibaca', true); }
 });
-document.addEventListener('change', e => { if(e.target.id==='f-dis'){ $('#disbox').hidden = !e.target.checked; calc(); } if(e.target.id==='f-lunas') calc(); });
+document.addEventListener('change', e => { if(e.target.id==='f-dis'){ $('#disbox').hidden = !e.target.checked; calc(); } if(e.target.id==='f-lunas') calc(); if(e.target.id==='f-merk') refreshTipeList(); });
 document.addEventListener('input', e => { if(e.target.closest('#items') || e.target.id==='f-diskon' || e.target.id==='f-dp') calc(); });
 
 /* ---------- peringatan saat status diubah ---------- */
