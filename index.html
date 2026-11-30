@@ -1146,7 +1146,7 @@ function renderActivity(){
     '<div class="act-time">'+h(t)+'</div></div>';
   }).join('');
   v.innerHTML = '<div class="vhead"><div><h2>Aktivitas Cek Status</h2><p class="vsub">Daftar cek status pelanggan terbaru. Tanpa WA otomatis &mdash; hanya log.</p></div></div>'+
-  '<p class="formula"><b>Catatan:</b> log ini tampil bila server sudah menyediakan daftar cek (action checks) atau bila sudah tersimpan di perangkat ini. Pencatatan lengkap dari blog ke Apps Script ke PWA masih butuh perubahan tema Blogger + Code.gs Apps Script di langkah lanjutan.</p>'+
+  '<p class="formula"><b>Catatan:</b> setiap cek status yang berhasil di blog langsung tercatat di sini. Nama pelanggan tampil lengkap.</p>'+
   (rows || '<div class="empty"><b>Belum ada yang cek status</b>Log cek status pelanggan akan muncul di sini begitu tersedia.</div>');
 }
 
