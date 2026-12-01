@@ -734,7 +734,9 @@ const P_PART = ['LCD','Baterai','Konektor charger','Flexibel power','Flexibel vo
 let foto = {b:'', a:''};
 const num = v => Number(digits(v)) || 0;
 function partOptions(cur){
-  const all = uniq(stock.map(s=>s.part).concat(P_PART));
+  /* Hanya dari stok yang ada — daftar bawaan (P_PART) tidak dipakai di sini,
+     supaya part yang sudah dihapus dari Stok tidak muncul lagi di pilihan. */
+  const all = uniq(stock.map(s=>s.part));
   if(cur && !all.some(p=>p.toLowerCase()===String(cur).toLowerCase())) all.push(cur);
   return '<option value="">Pilih sparepart</option>'+
     all.map(p=>'<option value="'+h(p)+'"'+(p===cur?' selected':'')+'>'+h(p)+'</option>').join('')+
