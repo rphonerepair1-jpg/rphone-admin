@@ -92,20 +92,22 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .search::before{content:"";position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238aa396' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
 .search input{padding-left:42px;border-radius:14px}
 .chips{display:flex;gap:8px;margin:12px 0 0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.fsel{width:100%;margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:600 .9rem var(--sans)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:.8rem;font-weight:600;transition:border-color .15s,color .15s}
 .chip.on{border-color:var(--g);background:rgba(var(--gl),.12);color:var(--g)}
 #net{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,180,84,.12);color:var(--amber);font-size:.8rem}
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 2px}
-@media(max-width:640px){.stats{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel)}
-.stat b{display:block;font:700 1.5rem var(--mono);line-height:1.2}
-.stat span{color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.stats{display:flex;margin:16px 0 2px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel);overflow:hidden}
+@media(max-width:420px){.stat b{font-size:1.05rem}.stat span{font-size:.6rem}}
+
+.stat{flex:1;min-width:0;padding:12px 4px;text-align:center}
+.stat b{display:block;font:700 1.25rem var(--mono);line-height:1.2}
+.stat span{color:var(--muted);font-size:.64rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.stat+.stat{border-left:1px solid var(--line)}
 .stat.s1 b{color:#2196f3}.stat.s2 b{color:#ff9800}.stat.s3 b{color:#4caf50}.stat.s4 b{color:#9c27b0}
 /* list */
-#list{display:grid;gap:12px;padding:16px 0 150px}
+#list{display:grid;gap:14px;padding:16px 0 150px}
 @media(min-width:720px){#list{grid-template-columns:1fr 1fr}}
 .card{display:flex;align-items:stretch;gap:8px;position:relative;width:100%;padding:18px 14px 18px 20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);overflow:hidden;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:border-color .15s,transform .15s,box-shadow .15s}
 .card::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:var(--c,var(--muted))}
@@ -323,7 +325,7 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
       <button class="ib" id="out" aria-label="Keluar"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
     </div>
     <div class="search" id="searchbox"><input id="q" type="search" placeholder="Cari ID, nama, perangkat, atau HP" aria-label="Cari servis"/></div>
-    <div class="chips" id="chips"></div>
+    <select id="fSel" class="fsel" aria-label="Filter status"></select>
     <div id="net" hidden>Offline. Menampilkan data terakhir, perubahan belum bisa disimpan.</div>
   </div></header>
   <nav class="tabs" role="tablist" aria-label="Menu utama">
@@ -492,11 +494,8 @@ function cardHtml(i){
     infoLine(i)+
     (i.biaya?'<div class="price">'+h(rp(i.biaya))+(i.lunas==='Ya'||i.lunas===true?' <span class="lunas">LUNAS</span>':'')+'</div>':'')+
     (i.lastChecked?'<div class="checked">Terakhir dicek: '+h(rel(i.lastChecked)||fdt(i.lastChecked))+(i.checkCount?' &middot; '+h(i.checkCount)+'x dicek':'')+'</div>':'')+
-    '<div class="u">'+CAL+h(tgl)+'</div></div>'+
-    '<div class="cact"><button type="button" class="ca pesan" data-x="wa" data-id="'+h(i.id)+'">PESAN</button>'+
-    '<button type="button" class="ca struk" data-x="nota" data-id="'+h(i.id)+'">STRUK</button>'+
-    (i.status==='Selesai' ? '<button type="button" class="ca ingat" data-x="remind" data-id="'+h(i.id)+'">INGATKAN</button>' : '')+
-    '</div></div>';
+    '</div>'+
+    '</div>';
 }
 /* ---------- perlu perhatian: ambil hampir lewat batas / garansi mau habis ---------- */
 function attnList(){
@@ -527,10 +526,10 @@ function remindLink(it){
 /* ---------- render ---------- */
 function renderChips(){
   const all = ['Semua'].concat(statuses);
-  $('#chips').innerHTML = all.map(s => {
-    const on = (s==='Semua' && !filter) || s===filter;
+  $('#fSel').innerHTML = all.map(s => {
+    const v = s==='Semua' ? '' : s;
     const n = s==='Semua' ? items.length : items.filter(i=>i.status===s).length;
-    return '<button class="chip'+(on?' on':'')+'" data-s="'+h(s==='Semua'?'':s)+'">'+h(s)+' '+n+'</button>';
+    return '<option value="'+h(v)+'"'+(filter===v?' selected':'')+'>'+h(s)+' ('+n+')</option>';
   }).join('');
 }
 function render(){
@@ -671,6 +670,7 @@ function editSheet(id){
     '<div class="acts"><button class="btn" data-x="close">Batal</button><button class="btn main" data-x="save" data-id="'+h(id)+'">Simpan data</button></div>'+
     '<div class="acts"><a class="btn" target="_blank" rel="noopener" href="'+h(waLink(it))+'">WA teks</a>'+
     '<button class="btn" data-x="nota" data-id="'+h(id)+'">WA teks + nota</button>'+
+    (it.status==='Selesai' ? '<button class="btn" data-x="remind" data-id="'+h(id)+'">Ingatkan ambil</button>' : '')+
     '<button class="btn warn" data-x="del" data-id="'+h(id)+'">Hapus</button></div>');
   refreshTipeList(); fillItems(itemsOf(it)); calc();
 }
@@ -696,7 +696,6 @@ document.addEventListener('click', ev => {
   if(t.id==='out') return logout('');
   if(t.id==='cfg') return shopSheet();
   if(t.classList.contains('card')) return editSheet(t.dataset.id);
-  if(t.closest('#chips')){ filter = t.dataset.s; return render(); }
   if(t.dataset.pick){ pickContact(); return; }
   if(t.dataset.k){ const e = $('#f-keluhan'); e.value = e.value.trim() ? e.value.trim()+', '+t.dataset.k : t.dataset.k; return; }
   if(t.dataset.j){ t.closest('.it').querySelector('.i-harga').value = t.dataset.j; return calc(); }
@@ -998,6 +997,7 @@ document.addEventListener('input', e => {
   if(id==='f-perangkat' || id==='f-keluhan') bsug();
 });
 document.addEventListener('change', e => {
+  if(e.target.id==='fSel'){ filter = e.target.value; render(); }
   if(e.target.id==='f-nama') fillHp();
   if(e.target.id==='f-hp'){ const d = digits(e.target.value); if(d) e.target.value = d.startsWith('62') ? '0'+d.slice(2) : d; }
   if(e.target.id==='f-perangkat' || e.target.id==='f-keluhan') bsug();
@@ -1071,11 +1071,11 @@ function renderStats(){
         kerja = c('Menunggu sparepart')+c('Dikerjakan'),
         selesai = c('Selesai'), diambil = c('Sudah diambil');
   st.innerHTML =
-    '<div class="stat"><b>'+total+'</b><span>Total servis</span></div>'+
-    '<div class="stat s1"><b>'+masuk+'</b><span>Masuk / dicek</span></div>'+
+    '<div class="stat"><b>'+total+'</b><span>Total</span></div>'+
+    '<div class="stat s1"><b>'+masuk+'</b><span>Masuk</span></div>'+
     '<div class="stat s2"><b>'+kerja+'</b><span>Dikerjakan</span></div>'+
     '<div class="stat s3"><b>'+selesai+'</b><span>Selesai</span></div>'+
-    '<div class="stat s4"><b>'+diambil+'</b><span>Sudah diambil</span></div>';
+    '<div class="stat s4"><b>'+diambil+'</b><span>Diambil</span></div>';
 }
 
 /* ---------- tab navigasi ---------- */
@@ -1091,7 +1091,7 @@ function switchTab(tab){
   $('#list').hidden = !isServis;
   const st = $('#stats'); if(st) st.hidden = !isServis;
   const sb = $('#searchbox'); if(sb) sb.hidden = !isServis;
-  $('#chips').hidden = !isServis;
+  $('#fSel').hidden = !isServis;
   $('#fab').hidden = !isServis;
   $('#view-stok').hidden = tab!=='stok';
   $('#view-keuangan').hidden = tab!=='keuangan';
