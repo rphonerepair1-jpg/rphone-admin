@@ -122,6 +122,13 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .ca:active{opacity:.55}
 .empty{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--r-lg);background:var(--panel)}
 .empty b{display:block;margin-bottom:6px;color:var(--ink);font-size:1.02rem}
+/* perlu perhatian: servis selesai hampir lewat batas ambil / garansi mau habis */
+.attn{grid-column:1/-1;margin:0 0 12px;padding:14px;border:1px solid rgba(255,180,84,.45);border-radius:var(--r-md);background:rgba(255,180,84,.08)}
+.attn h3{margin:0 0 4px;font:700 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.attn-row{display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px 0;border:0;border-top:1px dashed var(--line);background:none;text-align:left;color:var(--ink);font-size:.88rem;cursor:pointer}
+.attn-row:first-of-type{border-top:0}
+.attn-row b{font-weight:700}
+.attn-row span{flex:0 0 auto;color:var(--amber);font-size:.8rem;white-space:nowrap}
 #fab{position:fixed;right:max(16px,calc(50% - 464px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:12;min-height:54px;padding:0 22px;border:0;border-radius:16px;background:var(--g);color:var(--on-g);font:700 .92rem var(--mono);box-shadow:0 12px 28px -8px rgba(var(--gl),.55)}
 /* sheet */
 #ov{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
@@ -448,6 +455,25 @@ function cardHtml(i){
     (i.status==='Selesai' ? '<button type="button" class="ca ingat" data-x="remind" data-id="'+h(i.id)+'">INGATKAN</button>' : '')+
     '</div></div>';
 }
+/* ---------- perlu perhatian: ambil hampir lewat batas / garansi mau habis ---------- */
+function attnList(){
+  const out = [];
+  items.forEach(it=>{
+    if(it.status==='Selesai'){
+      const n = daysLeft(dayEnd(it, PICKUP_DAYS));
+      if(n!=null && n<=7) out.push({it, txt: n>0 ? 'Sisa '+n+' hari untuk diambil' : 'Melewati batas pengambilan'});
+    } else if(it.status==='Sudah diambil'){
+      const hr = (it.garansi===''||it.garansi==null) ? 0 : Number(it.garansi);
+      if(hr>0){ const n = daysLeft(dayEnd(it, hr)); if(n!=null && n<=7) out.push({it, txt: n>0 ? 'Garansi berakhir '+n+' hari lagi' : 'Garansi berakhir'}); }
+    }
+  });
+  return out;
+}
+function attnHtml(){
+  const a = attnList(); if(!a.length) return '';
+  return '<div class="attn"><h3>Perlu perhatian</h3>'+a.map(x=>
+    '<button type="button" class="attn-row" data-attn="'+h(x.it.id)+'"><b>#'+h(x.it.id)+' &middot; '+h(x.it.nama||'')+' &middot; '+h(x.it.perangkat||'')+'</b><span>'+h(x.txt)+'</span></button>').join('')+'</div>';
+}
 function remindLink(it){
   const n = daysLeft(dayEnd(it, PICKUP_DAYS));
   const t = 'Halo '+(it.nama||'')+', '+(it.perangkat||'HP')+' Anda (ID '+it.id+') sudah selesai dan belum diambil.'+
@@ -472,8 +498,9 @@ function render(){
     (!filter || i.status === filter) &&
     (!q || [i.id,i.nama,i.perangkat,i.hp,i.keluhan].join(' ').toLowerCase().includes(q)));
   $('#cnt').textContent = rows.length === items.length ? items.length : rows.length + '/' + items.length;
-  $('#list').innerHTML = rows.length ? rows.map(cardHtml).join('')
-    : '<div class="empty">'+(items.length ? 'Tidak ada servis yang cocok.' : 'Belum ada servis. Tekan "Servis baru" untuk mulai.')+'</div>';
+  const attn = (!filter && !q) ? attnHtml() : '';
+  $('#list').innerHTML = attn + (rows.length ? rows.map(cardHtml).join('')
+    : '<div class="empty">'+(items.length ? 'Tidak ada servis yang cocok.' : 'Belum ada servis. Tekan "Servis baru" untuk mulai.')+'</div>');
   if(typeof refreshActiveView==='function') refreshActiveView();
 }
 
@@ -624,7 +651,9 @@ document.addEventListener('click', ev => {
   if(x==='add') return guarded(t, async()=>{
     const p = collect(), err = formError(p); if(err) return toast(err, true);
     const j = await api(Object.assign({action:'add'}, p));
+    const warn = applyStockDiff([], parseItems({items:p.items}));
     items.unshift(j.item); LS.set('rp_cache', JSON.stringify({items,statuses})); render(); doneSheet(j.item);
+    if(warn.length) toast('Stok habis: '+warn.join(', ')+' (dicatat 0)', true);
   });
   if(x==='tplreset'){ document.querySelectorAll('[data-tpl]').forEach(e=>e.value = e.dataset.def); return toast('Teks dikembalikan, tekan Simpan'); }
   if(x==='saveshop') return guarded(t, async()=>{
@@ -644,9 +673,12 @@ document.addEventListener('click', ev => {
   }
   if(x==='save') return guarded(t, async()=>{
     const id = t.dataset.id, p = collect(), err = formError(p); if(err) return toast(err, true);
+    const old = items.find(i=>i.id===id), oldParts = parseItems(old||{});
     const j = await api({action:'update', id, fields:p});
+    const warn = applyStockDiff(oldParts, parseItems({items:p.items}));
     const k = items.findIndex(i=>i.id===id); if(k>=0) items[k] = j.item;
     LS.set('rp_cache', JSON.stringify({items,statuses})); render(); closeSheet(); toast('Tersimpan');
+    if(warn.length) setTimeout(()=>toast('Stok habis: '+warn.join(', ')+' (dicatat 0)', true), 400);
   });
   if(x==='del') return guarded(t, async()=>{
     if(!confirm('Hapus servis ' + t.dataset.id + '? Tidak bisa dibatalkan.')) return;
@@ -758,8 +790,39 @@ function shopSheet(){
     '<p class="hint">Dipakai saat tombol WA ditekan. Kosongkan kotak untuk memakai teks bawaan. Kode yang bisa dipakai: {nama} {id} {perangkat} {status} {biaya} {link} {toko}. {link} berisi tautan cek status yang langsung terisi otomatis (ID + 4 digit HP). Ditambahkan di akhir kalau {link} tidak ditulis.</p>'+
     statuses.map(st=>'<div class="f"><label>'+h(st)+'</label><textarea rows="3" data-tpl="'+h(st)+'" data-def="'+h(DEF_TPL[st]||TPL_FALLBACK)+'">'+h((SHOP.tpl||{})[st]||DEF_TPL[st]||TPL_FALLBACK)+'</textarea></div>').join('')+
     '<button type="button" class="btn" data-x="tplreset" style="width:100%;margin:0 0 12px">Kembalikan semua teks bawaan</button>'+
+    '<h3 class="tplh">Cadangan data</h3>'+
+    '<p class="hint">Mencadangkan stok sparepart, biaya operasional, log cek status, dan pengaturan toko dari HP ini. Data servis tersimpan di server dan tidak perlu dicadangkan.</p>'+
+    '<div class="acts"><button type="button" class="btn" data-x="backup">Unduh cadangan</button>'+
+    '<button type="button" class="btn" data-x="restore">Pulihkan dari file</button></div>'+
+    '<input type="file" id="restore-file" accept="application/json,.json" hidden/>'+
     '<div class="acts"><button class="btn" data-x="close">Batal</button><button class="btn main" data-x="saveshop">Simpan</button></div>');
 }
+/* ---------- cadangan data lokal (stok, biaya, log cek, pengaturan toko) ---------- */
+function downloadBackup(){
+  const d = {app:'rphone-admin', version:1, exportedAt:new Date().toISOString(),
+    stock, ops, checks:loadChecks(), shop:SHOP};
+  const blob = new Blob([JSON.stringify(d,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'rphone-backup-'+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'})+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Cadangan diunduh');
+}
+function restoreBackup(file){
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const d = JSON.parse(rd.result);
+      if(!d || typeof d!=='object') throw new Error('bad');
+      if(Array.isArray(d.stock)) { stock = d.stock; saveStock(); }
+      if(Array.isArray(d.ops)) { ops = d.ops; saveOps(); }
+      if(Array.isArray(d.checks)) saveChecks(d.checks);
+      if(d.shop && typeof d.shop==='object') setShop(d.shop);
+      closeSheet(); render(); toast('Cadangan dipulihkan');
+    }catch(e){ toast('File cadangan tidak valid', true); }
+  };
+  rd.readAsText(file);
+}
+document.addEventListener('change', e=>{ if(e.target.id==='restore-file' && e.target.files[0]) restoreBackup(e.target.files[0]); });
 let LOGO = null;
 (function(){ const i = new Image(); i.onload = () => LOGO = i; i.src = 'logo.png'; })(); // opsional: taruh logo.png di folder yang sama
 function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
@@ -988,6 +1051,32 @@ function loadStock(){
 let stock = loadStock();
 function saveStock(){ LS.set('rp_stock', JSON.stringify(stock)); }
 function stockById(id){ return stock.find(s=>String(s.id)===String(id)); }
+/* ---------- stok otomatis: berkurang saat part dipakai di servis ---------- */
+function partsCount(list){
+  const m = {};
+  (list||[]).forEach(i=>{ const k = String(i.part||'').trim().toLowerCase(); if(k) m[k] = (m[k]||0)+1; });
+  return m;
+}
+function applyStockDelta(counts, sign){
+  const warn = [];
+  Object.keys(counts).forEach(k=>{
+    const s = stockOf(k); if(!s) return;
+    const before = num(s.qty);
+    s.qty = Math.max(0, before + sign*counts[k]);
+    if(sign<0 && before<=0) warn.push(s.part);
+  });
+  if(Object.keys(counts).length) saveStock();
+  return warn;
+}
+function applyStockDiff(oldList, newList){
+  const o = partsCount(oldList), n = partsCount(newList), warn = [];
+  new Set([...Object.keys(o), ...Object.keys(n)]).forEach(k=>{
+    const d = (n[k]||0)-(o[k]||0);
+    if(d>0) warn.push(...applyStockDelta({[k]:d}, -1));
+    else if(d<0) applyStockDelta({[k]:-d}, 1);
+  });
+  return warn;
+}
 function stockOf(part){
   const k = String(part||'').trim().toLowerCase();
   return k ? stock.find(s=>String(s.part||'').trim().toLowerCase()===k) : null;
@@ -1003,7 +1092,7 @@ function renderStock(){
     '<button type="button" class="btn mini" data-x="stock-edit" data-id="'+h(s.id)+'">Ubah</button>'+
     '<button type="button" class="btn mini warn" data-x="stock-del" data-id="'+h(s.id)+'">Hapus</button></div>';
   }).join('');
-  v.innerHTML = '<div class="vhead"><div><h2>Stok Sparepart</h2><p class="vsub">Stok menipis bila jumlah &le; 2. Stok tidak otomatis berkurang saat servis disimpan.</p></div>'+
+  v.innerHTML = '<div class="vhead"><div><h2>Stok Sparepart</h2><p class="vsub">Stok menipis bila jumlah &le; 2. Stok berkurang otomatis saat servis disimpan dengan part tersebut, dan dikoreksi bila servis diedit.</p></div>'+
     '<button type="button" class="btn main" data-x="stock-add">+ Tambah part</button></div>'+
     (low.length?'<div class="formula"><b>Peringatan:</b> '+low.length+' part stok menipis: '+low.map(s=>h(s.part)+' ('+num(s.qty)+')').join(', ')+'.</div>':'')+
     (rows || '<div class="empty"><b>Belum ada stok</b>Tekan "Tambah part" untuk mulai mencatat sparepart.</div>');
@@ -1090,7 +1179,7 @@ function renderFinance(){
     '<button type="button" class="btn mini warn" data-x="ops-del" data-id="'+h(o.id)+'">Hapus</button></div>').join('');
   v.innerHTML =
   '<div class="vhead"><div><h2>Keuangan</h2><p class="vsub">Laba dihitung dari servis berstatus Selesai dan Sudah diambil. Servis Batal tidak dihitung.</p></div>'+
-  '<button type="button" class="btn main" data-x="ops-add">+ Tambah biaya</button></div>'+
+  '<button type="button" class="btn" data-x="export-csv">Unduh laporan (CSV)</button><button type="button" class="btn main" data-x="ops-add">+ Tambah biaya</button></div>'+
   '<p class="formula"><b>Rumus:</b> Laba Kotor = Pendapatan &minus; Modal Part &nbsp;&middot;&nbsp; <b>Laba Bersih = Laba Kotor &minus; Biaya Operasional</b><br/>Pendapatan = total biaya bersih (setelah diskon) servis Selesai / Sudah diambil. Modal Part = total modal part dari rincian tiap servis tersebut.</p>'+
   '<h3 class="fin-sec">Bulan berjalan &middot; '+h(mn)+'</h3>'+
   '<div class="fin-grid">'+card('Pendapatan',fmtRp(m.pend))+card('Modal part',fmtRp(m.modal))+card('Biaya operasional',fmtRp(opsM))+card('Laba bersih',fmtRp(bersihM),bersihM>=0?'pos':'neg')+'</div>'+
@@ -1099,6 +1188,20 @@ function renderFinance(){
   '<div class="fin-grid">'+card('Servis selesai / diambil', String(all.count))+card('Total diskon',fmtRp(all.dis))+card('Laba kotor',fmtRp(all.kotor),all.kotor>=0?'pos':'neg')+card('Rata-rata laba / servis',fmtRp(avg),avg>=0?'pos':'neg')+'</div>'+
   '<h3 class="fin-sec">Biaya operasional</h3>'+
   (opsRows || '<div class="empty"><b>Belum ada biaya operasional</b>Tekan "Tambah biaya" untuk mencatat listrik, sewa, gaji, dan lainnya.</div>');
+}
+/* ---------- laporan servis (CSV) ---------- */
+function exportCsv(){
+  const head = ['ID','Nama','HP','Perangkat','Keluhan','Status','Biaya','Diskon','DP','Lunas','Masuk','Selesai','Garansi (hari)'];
+  const esc = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const lines = [head.map(esc).join(',')];
+  items.slice().sort((a,b)=>String(b.masuk).localeCompare(String(a.masuk))).forEach(it=>{
+    lines.push([it.id,it.nama,it.hp,it.perangkat,it.keluhan,it.status,num(it.biaya),num(it.diskon),num(it.dp),it.lunas==='Ya'?'Ya':'Tidak',it.masuk||'',it.selesai||'',it.garansi==null?'':it.garansi].map(esc).join(','));
+  });
+  const blob = new Blob(['\ufeff'+lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'laporan-servis-'+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'})+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Laporan CSV diunduh ('+items.length+' servis)');
 }
 function openOpsForm(){
   const today = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
@@ -1152,6 +1255,8 @@ function renderActivity(){
 
 /* ---------- handler klik untuk data-x baru (listener terpisah; handler lama tidak disentuh) ---------- */
 document.addEventListener('click', e=>{
+  const a = e.target.closest('[data-attn]');
+  if(a){ editSheet(a.dataset.attn); return; }
   const t = e.target.closest('[data-x]'); if(!t) return;
   const x = t.dataset.x;
   if(x==='stock-add') return openStockForm();
@@ -1163,6 +1268,9 @@ document.addEventListener('click', e=>{
   if(x==='ops-add') return openOpsForm();
   if(x==='ops-save') return saveOpsForm();
   if(x==='ops-del'){ if(confirm('Hapus biaya operasional ini?')) removeOps(t.dataset.id); return; }
+  if(x==='backup') return downloadBackup();
+  if(x==='restore'){ const f = $('#restore-file'); if(f) f.click(); return; }
+  if(x==='export-csv') return exportCsv();
 });
 
 if(pin && url) showApp(); else showLogin('');
