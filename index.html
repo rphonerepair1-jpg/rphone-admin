@@ -529,11 +529,23 @@ function tipeByMerk(merk){
   return uniq(items.filter(i=>merkOf(i)===merk).map(i=>tipeOf(i)));
 }
 function refreshTipeList(){
-  const d = $('#dl-t'); if(!d) return;
+  const s = $('#f-tipe'); if(!s) return;
+  const cur = (s.dataset.cur || s.value || '').trim();
+  delete s.dataset.cur;
   const list = tipeByMerk(val('f-merk'));
-  d.innerHTML = list.map(v=>'<option value="'+h(v)+'">').join('');
-  const t = $('#f-tipe');
-  if(t && t.value && !list.some(v=>v.toLowerCase()===t.value.trim().toLowerCase())) t.value = '';
+  const all = (cur && cur!=='__baru__' && !list.some(v=>v.toLowerCase()===cur.toLowerCase())) ? list.concat([cur]) : list;
+  s.innerHTML = '<option value="">Pilih tipe HP</option>'+
+    all.map(v=>'<option value="'+h(v)+'"'+(v===cur?' selected':'')+'>'+h(v)+'</option>').join('')+
+    '<option value="__baru__">+ Tipe baru…</option>';
+  if(!all.some(v=>v===cur)) s.value = '';
+  toggleTipeBaru();
+}
+function toggleTipeBaru(){
+  const s = $('#f-tipe'), box = $('#tipebaru-box');
+  if(!s || !box) return;
+  const baru = s.value === '__baru__';
+  box.hidden = !baru;
+  if(baru){ const b = $('#f-tipe-baru'); if(b) b.focus(); }
 }
 function servisForm(it){
   const edit = !!it; it = it || {};
@@ -556,7 +568,8 @@ function servisForm(it){
     '<div class="f"><input id="f-alamat" autocomplete="off" placeholder="Alamat" value="'+h(it.alamat)+'"/></div></div>'+
     '<div class="sec"><h3>Detail perangkat</h3>'+
     '<div class="f">'+sel('f-merk','Merk HP',P_MERK,merk)+'</div>'+
-    '<div class="f"><input id="f-tipe" list="dl-t" autocomplete="off" placeholder="Tipe HP" value="'+h(tipe)+'"/></div>'+
+    '<div class="f"><select id="f-tipe" data-cur="'+h(tipe)+'"></select></div>'+
+    '<div class="f" id="tipebaru-box" hidden><input id="f-tipe-baru" autocomplete="off" placeholder="Ketik tipe baru"/></div>'+
     '<div class="f"><label for="f-kunci">Tipe Kunci Layar</label>'+sel('f-kunci','',['None','Pola','PIN','Password'],it.kunci||'None').replace('<option value=""></option>','')+'</div></div>'+
     '<div class="sec"><h3>Dokumentasi unit (opsional)</h3><div class="photos">'+ph('b')+ph('a')+'</div></div>'+
     '<div class="sec"><h3>Rincian perbaikan</h3><div id="items"></div>'+
@@ -573,7 +586,7 @@ function servisForm(it){
     '<div class="sec" id="sec-garansi"><h3>Garansi</h3>'+
     '<div class="f"><label for="f-garansi">Garansi (hari)</label><input id="f-garansi" inputmode="numeric" value="'+h(gv)+'"/><div class="sug">'+[0,7,14,30,90].map(n=>'<button type="button" class="chip" data-g="'+n+'">'+(n||'Tanpa')+'</button>').join('')+'</div></div>'+
     '<div class="f"><label for="f-ketgaransi">Syarat garansi</label><textarea id="f-ketgaransi" rows="2">'+h(kv)+'</textarea></div></div>'+
-    dl('dl-n',uniq(items.map(i=>i.nama)))+dl('dl-t',tipeByMerk(merk))+dl('dl-k',uniq(items.map(i=>i.kerusakan).concat(P_KEL)))+
+    dl('dl-n',uniq(items.map(i=>i.nama)))+dl('dl-k',uniq(items.map(i=>i.kerusakan).concat(P_KEL)))+
     dl('dl-p',uniq(P_PART.concat(items.flatMap(i=>{ try{ return JSON.parse(i.items||'[]').map(x=>x.part); }catch(e){ return []; } }))));
 }
 function itemsOf(it){
@@ -583,7 +596,8 @@ function itemsOf(it){
 }
 function fillItems(list){ $('#items').innerHTML = ''; (list.length ? list : [{}]).forEach(addItem); }
 function collect(){
-  const merk = val('f-merk'), tipe = val('f-tipe').trim(), its = readItems(), c = calc(), names = its.map(i=>i.name).filter(Boolean).join(', ');
+  const merk = val('f-merk'), tipeSel = val('f-tipe'),
+        tipe = (tipeSel==='__baru__' ? val('f-tipe-baru') : tipeSel).trim(), its = readItems(), c = calc(), names = its.map(i=>i.name).filter(Boolean).join(', ');
   return {nama:val('f-nama').trim(), hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe, kunci:val('f-kunci'),
     perangkat:(merk+' '+tipe).trim(), keluhan:names, kerusakan:names,
     rincian:its.filter(i=>i.name||i.part).map(i=>(i.name||i.part)+' '+rp(i.jasa+i.modal)).join(' + '),
@@ -601,7 +615,7 @@ function newSheet(){
   foto = {b:'', a:''};
   openSheet('<h2>Form Servis HP</h2>'+servisForm()+
     '<div class="acts"><button class="btn" data-x="close">Batal</button><button class="btn main" data-x="add">Simpan data</button></div>');
-  fillItems([]); calc();
+  refreshTipeList(); fillItems([]); calc();
 }
 function editSheet(id){
   const it = items.find(i=>i.id===id); if(!it) return;
@@ -614,7 +628,7 @@ function editSheet(id){
     '<div class="acts"><a class="btn" target="_blank" rel="noopener" href="'+h(waLink(it))+'">WA teks</a>'+
     '<button class="btn" data-x="nota" data-id="'+h(id)+'">WA teks + nota</button>'+
     '<button class="btn warn" data-x="del" data-id="'+h(id)+'">Hapus</button></div>');
-  fillItems(itemsOf(it)); calc();
+  refreshTipeList(); fillItems(itemsOf(it)); calc();
 }
 function doneSheet(it){
   openSheet('<div class="done"><p>Servis tersimpan. ID pelanggan:</p><div class="big">'+h(it.id)+'</div>'+
@@ -711,20 +725,30 @@ const P_MERK = ['Samsung','Xiaomi','Redmi','Poco','Oppo','Vivo','Realme','Infini
 const P_PART = ['LCD','Baterai','Konektor charger','Flexibel power','Flexibel volume','Speaker','Mic','Kamera depan','Kamera belakang','Back cover','Touchscreen','IC power','Tanpa part'];
 let foto = {b:'', a:''};
 const num = v => Number(digits(v)) || 0;
+function partOptions(cur){
+  const all = uniq(stock.map(s=>s.part).concat(P_PART));
+  if(cur && !all.some(p=>p.toLowerCase()===String(cur).toLowerCase())) all.push(cur);
+  return '<option value="">Pilih sparepart</option>'+
+    all.map(p=>'<option value="'+h(p)+'"'+(p===cur?' selected':'')+'>'+h(p)+'</option>').join('')+
+    '<option value="__baru__">+ Part baru…</option>';
+}
 function itemHtml(n, v){
   v = v || {};
   return '<div class="it"><div class="itop"><span>ITEM #'+n+'</span><button type="button" class="x" data-x="delitem" aria-label="Hapus item">&times;</button></div>'+
-    '<div class="f"><input class="i-part" list="dl-p" autocomplete="off" placeholder="Sparepart (stok)" value="'+h(v.part)+'"/></div>'+
+    '<div class="f"><select class="i-part">'+partOptions(v.part)+'</select></div>'+
+    '<div class="f" hidden><input class="i-part-baru" autocomplete="off" placeholder="Ketik nama part baru"/></div>'+
     '<div class="f"><input class="i-name" list="dl-k" autocomplete="off" placeholder="Kerusakan / Jasa" value="'+h(v.name)+'"/></div>'+
     '<div class="chips">'+[30,40,50,75,100,150].map(k=>'<button type="button" class="chip" data-j="'+(k*1000)+'">'+k+'RB</button>').join('')+'</div>'+
     '<div class="pair"><input class="i-harga" inputmode="numeric" placeholder="Harga Jasa" value="'+(v.jasa||'')+'"/><input class="i-modal" inputmode="numeric" placeholder="Modal Part" value="'+(v.modal||'')+'"/></div></div>';
 }
 function addItem(v){ const box = $('#items'); box.insertAdjacentHTML('beforeend', itemHtml(box.children.length+1, v)); }
 function readItems(){
-  return [...document.querySelectorAll('#items .it')].map(e=>({
-    part:e.querySelector('.i-part').value.trim(), name:e.querySelector('.i-name').value.trim(),
-    jasa:num(e.querySelector('.i-harga').value), modal:num(e.querySelector('.i-modal').value)
-  })).filter(i=>i.part||i.name||i.jasa||i.modal);
+  return [...document.querySelectorAll('#items .it')].map(e=>{
+    const s = e.querySelector('.i-part'), sv = s ? s.value : '';
+    const part = sv==='__baru__' ? ((e.querySelector('.i-part-baru')||{}).value||'').trim() : (sv||'').trim();
+    return {part, name:e.querySelector('.i-name').value.trim(),
+      jasa:num(e.querySelector('.i-harga').value), modal:num(e.querySelector('.i-modal').value)};
+  }).filter(i=>i.part||i.name||i.jasa||i.modal);
 }
 function calc(){
   const tot = readItems().reduce((a,i)=>a+i.jasa+i.modal,0);
@@ -749,7 +773,7 @@ document.addEventListener('change', async e => {
   try{ const d = await shrink(e.target.files[0], 1000); foto[k] = d; const p = $('#ph-'+k); p.style.backgroundImage = 'url('+d+')'; p.classList.add('on'); p.classList.remove('sv'); }
   catch(err){ toast('Foto gagal dibaca', true); }
 });
-document.addEventListener('change', e => { if(e.target.id==='f-dis'){ $('#disbox').hidden = !e.target.checked; calc(); } if(e.target.id==='f-lunas') calc(); if(e.target.id==='f-merk') refreshTipeList(); });
+document.addEventListener('change', e => { if(e.target.id==='f-dis'){ $('#disbox').hidden = !e.target.checked; calc(); } if(e.target.id==='f-lunas') calc(); if(e.target.id==='f-merk') refreshTipeList(); if(e.target.id==='f-tipe') toggleTipeBaru(); });
 document.addEventListener('input', e => { if(e.target.closest('#items') || e.target.id==='f-diskon' || e.target.id==='f-dp') calc(); });
 
 /* ---------- peringatan saat status diubah ---------- */
@@ -1124,9 +1148,14 @@ function removeStock(id){
   stock = stock.filter(s=>String(s.id)!==String(id)); saveStock(); renderStock(); toast('Part dihapus dari stok');
 }
 /* Isi otomatis harga modal + info sisa stok saat memilih part di form servis */
+/* Nama part efektif dari dropdown (atau kolom ketik bila pilih "Part baru…") */
+function partNameOf(row){
+  const s = row.querySelector('.i-part'); if(!s) return '';
+  return s.value==='__baru__' ? ((row.querySelector('.i-part-baru')||{}).value||'').trim() : s.value;
+}
 function partStockHint(input){
   const row = input.closest('.it'); if(!row) return;
-  const s = stockOf(input.value);
+  const s = stockOf(partNameOf(row));
   let hint = row.querySelector('.stock-hint');
   if(!hint){ hint = document.createElement('div'); hint.className='stock-hint'; input.closest('.f').appendChild(hint); }
   const modal = row.querySelector('.i-modal');
@@ -1139,8 +1168,14 @@ function partStockHint(input){
     hint.textContent=''; hint.className='stock-hint';
   }
 }
-document.addEventListener('input', e=>{ if(e.target.classList && e.target.classList.contains('i-part')) partStockHint(e.target); });
-document.addEventListener('change', e=>{ if(e.target.classList && e.target.classList.contains('i-part')) partStockHint(e.target); });
+document.addEventListener('input', e=>{ if(e.target.classList && e.target.classList.contains('i-part')) partStockHint(e.target); if(e.target.classList && e.target.classList.contains('i-part-baru')) partStockHint(e.target); });
+document.addEventListener('change', e=>{
+  if(e.target.classList && e.target.classList.contains('i-part')){
+    const row = e.target.closest('.it'), box = row && row.querySelector('.i-part-baru');
+    if(box){ const baru = e.target.value==='__baru__'; box.closest('.f').hidden = !baru; if(baru) box.focus(); }
+    partStockHint(e.target);
+  }
+});
 
 /* ---------- keuangan: laba rugi + biaya operasional (localStorage rp_ops) ---------- */
 function loadOps(){
