@@ -245,6 +245,29 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
  .ops-amt{flex:1 1 auto;text-align:right}
  .act-time{flex:1 1 auto}
 }
+  .side{display:none}
+  .av{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:rgba(var(--gl),.14);color:var(--g);font:800 .95rem var(--head);border:1px solid rgba(var(--gl),.3)}
+  .who{display:flex;gap:10px;align-items:center;margin:0 0 2px}
+  .who-t{flex:1;min-width:0}
+  .list-head{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 -2px}
+  .list-head h3{margin:0;font:800 1rem var(--head)}
+  .list-head span{color:var(--muted);font-size:.82rem}
+  @media(min-width:900px){
+    .side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:248px;z-index:20;padding:24px 14px;border-right:1px solid var(--line);background:var(--panel)}
+    .side .side-label{margin:0 10px 10px;font:800 .72rem var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .side .tab{flex:none;width:100%;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:10px 14px;border-radius:12px;color:var(--muted);font:600 .95rem var(--head);text-align:left}
+    .side .tab svg{width:20px;height:20px}
+    .side .tab.on{background:rgba(var(--gl),.14);color:var(--g);box-shadow:inset 3px 0 0 var(--g)}
+    .side .tab.on svg{stroke:var(--g)}
+    .side-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;line-height:1.5}
+    .tabs{display:none}
+    #app{margin-left:248px}
+    .wrap{max-width:1080px}
+    #list{padding-bottom:48px}
+    .view{padding-bottom:48px}
+    #fab{right:24px;bottom:24px}
+    #toast{bottom:40px}
+  }
 </style>
 </head>
 <body>
@@ -276,6 +299,16 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 </section>
 
 <section id="app" hidden>
+  <aside class="side" aria-label="Navigasi utama">
+    <p class="side-label">Menu</p>
+    <nav class="side-nav" role="tablist" aria-label="Menu utama">
+      <button type="button" class="tab on" id="sb-servis" data-tab="servis" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Servis</button>
+      <button type="button" class="tab" id="sb-stok" data-tab="stok" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>Stok</button>
+      <button type="button" class="tab" id="sb-keuangan" data-tab="keuangan" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg>Keuangan</button>
+      <button type="button" class="tab" id="sb-aktivitas" data-tab="aktivitas" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Aktivitas</button>
+    </nav>
+    <div class="side-foot">R PHONE REPAIR<br/>Jl. Merdeka Tegalaya, Kota Sukabumi</div>
+  </aside>
   <header class="bar"><div class="wrap">
     <div class="row">
       <div class="brand">
@@ -322,6 +355,7 @@ const PICKUP_DAYS = 60; // batas pengambilan sejak status Selesai (hari)
 
 const $ = s => document.querySelector(s);
 const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini = n => String(n||'?').trim().split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase()||'?';
 const LS = { get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
 const SS = { get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}, del:k=>{try{sessionStorage.removeItem(k)}catch(e){}} };
 
@@ -453,8 +487,8 @@ function cardHtml(i){
   const tgl = isNaN(dt) ? '' : dt.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
   return '<div class="card" role="button" tabindex="0" data-id="'+h(i.id)+'" style="--c:'+c+'"><div class="cmain">'+
     '<div class="t"><span class="id">#'+h(i.id)+'</span><span class="pill">'+h(ST_LABEL[i.status] || String(i.status).toUpperCase())+'</span></div>'+
-    '<div class="n">'+h(i.nama||'(tanpa nama)')+'</div>'+
-    '<div class="d">'+h(i.perangkat)+(i.keluhan?' - '+h(i.keluhan):'')+'</div>'+
+    '<div class="who"><div class="av">'+h(ini(i.nama))+'</div><div class="who-t"><div class="n">'+h(i.nama||'(tanpa nama)')+'</div>'+
+    '<div class="d">'+h(i.perangkat)+(i.keluhan?' - '+h(i.keluhan):'')+'</div></div></div>'+
     infoLine(i)+
     (i.biaya?'<div class="price">'+h(rp(i.biaya))+(i.lunas==='Ya'||i.lunas===true?' <span class="lunas">LUNAS</span>':'')+'</div>':'')+
     (i.lastChecked?'<div class="checked">Terakhir dicek: '+h(rel(i.lastChecked)||fdt(i.lastChecked))+(i.checkCount?' &middot; '+h(i.checkCount)+'x dicek':'')+'</div>':'')+
@@ -508,7 +542,8 @@ function render(){
     (!q || [i.id,i.nama,i.perangkat,i.hp,i.keluhan].join(' ').toLowerCase().includes(q)));
   $('#cnt').textContent = rows.length === items.length ? items.length : rows.length + '/' + items.length;
   const attn = (!filter && !q) ? attnHtml() : '';
-  $('#list').innerHTML = attn + (rows.length ? rows.map(cardHtml).join('')
+  const lhead = '<div class="list-head"><h3>Daftar Servis</h3><span>'+(rows.length===items.length ? items.length+' servis' : rows.length+' dari '+items.length+' servis')+'</span></div>';
+  $('#list').innerHTML = lhead + attn + (rows.length ? rows.map(cardHtml).join('')
     : '<div class="empty">'+(items.length ? 'Tidak ada servis yang cocok.' : 'Belum ada servis. Tekan "Servis baru" untuk mulai.')+'</div>');
   if(typeof refreshActiveView==='function') refreshActiveView();
 }
