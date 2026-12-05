@@ -649,7 +649,7 @@ function collect(){
         its = readItems(), c = calc(), names = its.map(i=>i.name).filter(Boolean).join(', ');
   return {nama:val('f-nama').trim(), hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe, kunci:val('f-kunci'),
     perangkat:(merk+' '+tipe).trim(), keluhan:names, kerusakan:names,
-    rincian:its.filter(i=>i.name||i.part).map(i=>(i.name||i.part)+' '+rp(i.jasa+i.modal)).join(' + '),
+    rincian:its.filter(i=>i.name||i.part).map(i=>(i.name||i.part)+' '+rp(i.jasa+partPrice(i))).join(' + '),
     items:JSON.stringify(its), diskon:c.dis, dp:c.dp, biaya:c.net||'', lunas:$('#f-lunas').checked,
     status:val('f-status'), catatan:val('f-catatan'), garansi:val('f-garansi').trim(), ketgaransi:val('f-ketgaransi').trim(), ket:val('f-ket').trim(),
     fotoSebelum:foto.b, fotoSesudah:foto.a};
@@ -694,6 +694,30 @@ async function guarded(btn, fn){
   finally{ btn.disabled = false; }
 }
 
+/* ---------- template harga: tahan lama pada chip untuk mengubah nilainya ---------- */
+let lpTimer = null, lpTarget = null, lpFired = false, lpX = 0, lpY = 0;
+function editHargaTpl(chip){
+  const cur = Number(chip.dataset.j)/1000, idx = HARGA_TPL.indexOf(cur);
+  if(idx < 0) return;
+  const v = prompt('Ubah template harga (dalam ribuan rupiah):', String(cur));
+  if(v === null) return;
+  const n = Math.round(Number(String(v).replace(/[^0-9.]/g,'')));
+  if(!n || n < 1 || n > 9999){ toast('Nilai tidak valid', true); return; }
+  if(n !== cur && HARGA_TPL.includes(n)){ toast('Template '+n+'RB sudah ada', true); return; }
+  HARGA_TPL[idx] = n; saveHargaTpl();
+  document.querySelectorAll('#items .chips').forEach(box=>{ box.innerHTML = hargaChipsHtml(); });
+  toast('Template harga diubah jadi '+n+'RB');
+}
+document.addEventListener('pointerdown', e=>{
+  const t = e.target.closest && e.target.closest('.chip[data-j]');
+  if(!t) return;
+  lpTarget = t; lpFired = false; lpX = e.clientX; lpY = e.clientY;
+  lpTimer = setTimeout(()=>{ lpFired = true; lpTimer = null; editHargaTpl(t); }, 600);
+});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev, ()=>{ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } }, {passive:true}));
+document.addEventListener('pointermove', e=>{ if(lpTimer && Math.hypot(e.clientX-lpX, e.clientY-lpY) > 10){ clearTimeout(lpTimer); lpTimer = null; } }, {passive:true});
+document.addEventListener('contextmenu', e=>{ if(e.target.closest && e.target.closest('.chip[data-j]')) e.preventDefault(); });
+
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button,[data-x],.card'); if(!t) return;
@@ -704,7 +728,7 @@ document.addEventListener('click', ev => {
   if(t.classList.contains('card')) return editSheet(t.dataset.id);
   if(t.dataset.pick){ pickContact(); return; }
   if(t.dataset.k){ const e = $('#f-keluhan'); e.value = e.value.trim() ? e.value.trim()+', '+t.dataset.k : t.dataset.k; return; }
-  if(t.dataset.j){ t.closest('.it').querySelector('.i-harga').value = t.dataset.j; return calc(); }
+  if(t.dataset.j){ if(lpFired){ lpFired = false; return; } t.closest('.it').querySelector('.i-harga').value = t.dataset.j; return calc(); }
   if(t.dataset.x==='additem') return addItem();
   if(t.dataset.x==='delitem'){ const b=$('#items'); if(b.children.length>1) t.closest('.it').remove(); else b.querySelectorAll('input').forEach(i=>i.value=''); b.querySelectorAll('.itop span').forEach((x,n)=>x.textContent='Item #'+(n+1)); return calc(); }
   if(t.dataset.g){ $('#f-garansi').value = t.dataset.g; return; }
@@ -783,14 +807,21 @@ function partOptions(cur){
     all.map(p=>'<option value="'+h(p)+'"'+(p===cur?' selected':'')+'>'+h(p)+'</option>').join('')+
     '<option value="__baru__">+ Part baru…</option>';
 }
+/* Harga part yang ditagih ke pelanggan; data lama hanya punya modal (dulu modal
+   sekaligus harga tagih), jadi jual yang belum ada memakai modal. */
+const partPrice = i => Number(i.jual!=null ? i.jual : i.modal) || 0;
+/* Template harga jasa (chip RB); bisa diubah dengan tahan lama pada chip. */
+let HARGA_TPL = (()=>{ try{ const a = JSON.parse(LS.get('rp_harga_tpl')||'null'); if(Array.isArray(a) && a.length && a.every(n=>Number(n)>0)) return a.map(n=>Number(n)); }catch(e){} return [30,40,50,75,100,150]; })();
+function saveHargaTpl(){ LS.set('rp_harga_tpl', JSON.stringify(HARGA_TPL)); }
+function hargaChipsHtml(){ return HARGA_TPL.map(k=>'<button type="button" class="chip" data-j="'+(k*1000)+'">'+k+'RB</button>').join(''); }
 function itemHtml(n, v){
   v = v || {};
   return '<div class="it"><div class="itop"><span>Item #'+n+'</span><button type="button" class="x" data-x="delitem" aria-label="Hapus item">&times;</button></div>'+
     '<div class="f"><select class="i-part">'+partOptions(v.part)+'</select></div>'+
     '<div class="f" hidden><input class="i-part-baru" autocomplete="off" placeholder="Ketik nama part baru"/></div>'+
     '<div class="f"><input class="i-name" list="dl-k" autocomplete="off" placeholder="Kerusakan / Jasa" value="'+h(v.name)+'"/></div>'+
-    '<div class="chips">'+[30,40,50,75,100,150].map(k=>'<button type="button" class="chip" data-j="'+(k*1000)+'">'+k+'RB</button>').join('')+'</div>'+
-    '<div class="pair"><input class="i-harga" inputmode="numeric" placeholder="Harga Jasa" value="'+(v.jasa||'')+'"/><input class="i-modal" inputmode="numeric" placeholder="Modal Part" value="'+(v.modal||'')+'"/></div></div>';
+    '<div class="chips">'+hargaChipsHtml()+'</div>'+
+    '<div class="pair"><input class="i-harga" inputmode="numeric" placeholder="Harga Jasa" value="'+(v.jasa||'')+'"/><input class="i-jual" inputmode="numeric" placeholder="Harga Part" value="'+(v.jual!=null ? (v.jual||'') : (v.modal||''))+'"/></div><input type="hidden" class="i-modal" value="'+(v.modal||'')+'"/></div>';
 }
 function addItem(v){ const box = $('#items'); box.insertAdjacentHTML('beforeend', itemHtml(box.children.length+1, v)); }
 function readItems(){
@@ -798,11 +829,11 @@ function readItems(){
     const s = e.querySelector('.i-part'), sv = s ? s.value : '';
     const part = sv==='__baru__' ? ((e.querySelector('.i-part-baru')||{}).value||'').trim() : (sv||'').trim();
     return {part, name:e.querySelector('.i-name').value.trim(),
-      jasa:num(e.querySelector('.i-harga').value), modal:num(e.querySelector('.i-modal').value)};
-  }).filter(i=>i.part||i.name||i.jasa||i.modal);
+      jasa:num(e.querySelector('.i-harga').value), jual:num(e.querySelector('.i-jual').value), modal:num(e.querySelector('.i-modal').value)};
+  }).filter(i=>i.part||i.name||i.jasa||i.jual||i.modal);
 }
 function calc(){
-  const tot = readItems().reduce((a,i)=>a+i.jasa+i.modal,0);
+  const tot = readItems().reduce((a,i)=>a+i.jasa+partPrice(i),0);
   const dis = ($('#f-dis')&&$('#f-dis').checked) ? Math.min(tot, num(val('f-diskon'))) : 0;
   const net = tot-dis, dp = num(val('f-dp'));
   $('#f-total').textContent = 'Rp ' + net.toLocaleString('id-ID');
@@ -941,7 +972,7 @@ function notaCanvas(it){
 
   /* rincian servis */
   const head = t => { c.textAlign = 'left'; c.fillStyle = '#1d4ed8'; c.font = '800 22px '+F; ls('4px'); c.fillText(t,P,y); ls('0px'); y += 26; };
-  let rows = parseItems(it).filter(i=>i.name||i.part||i.jasa||i.modal).map(i=>[i.name||i.part||'Servis', (Number(i.jasa)||0)+(Number(i.modal)||0)]);
+  let rows = parseItems(it).filter(i=>i.name||i.part||i.jasa||i.jual||i.modal).map(i=>[i.name||i.part||'Servis', (Number(i.jasa)||0)+partPrice(i)]);
   const tot0 = rows.reduce((a,r)=>a+r[1],0);
   if(!rows.length) rows = [[it.kerusakan||it.keluhan||'Servis', num(it.biaya)]];
   const sub = rows.reduce((a,r)=>a+r[1],0), dis = num(it.diskon), net = Math.max(0, sub-dis), dp = num(it.dp), lunas = it.lunas==='Ya';
@@ -1176,7 +1207,7 @@ function openStockForm(id){
     '<div class="f"><label for="st-modal">Harga beli / modal (Rp)</label><input id="st-modal" inputmode="numeric" value="'+(s?num(s.modal):'')+'"/></div></div>'+
     '<div class="f"><label for="st-jual">Harga jual (Rp)</label><input id="st-jual" inputmode="numeric" value="'+(s?num(s.jual):'')+'"/></div>'+
     '<input type="hidden" id="st-id" value="'+h(s?s.id:'')+'"/>'+
-    '<p class="hint">Harga modal dipakai untuk mengisi otomatis kolom Modal Part di form servis.</p>'+
+    '<p class="hint">Harga jual dipakai untuk mengisi otomatis kolom Harga Part di form servis; harga modal dipakai untuk menghitung laba.</p>'+
     '<div class="acts"><button class="btn" data-x="close">Batal</button><button class="btn main" data-x="stock-save">Simpan part</button></div>');
 }
 function saveStockForm(){
@@ -1205,13 +1236,16 @@ function partStockHint(input){
   const s = stockOf(partNameOf(row));
   let hint = row.querySelector('.stock-hint');
   if(!hint){ hint = document.createElement('div'); hint.className='stock-hint'; input.closest('.f').appendChild(hint); }
-  const modal = row.querySelector('.i-modal');
+  const modal = row.querySelector('.i-modal'), jual = row.querySelector('.i-jual');
   if(s){
-    if(modal && !num(modal.value) && num(s.modal)) modal.value = num(s.modal);
+    /* Harga mengikuti part yang dipilih: jual = harga tagih, modal = biaya. */
+    if(modal && num(s.modal)) modal.value = num(s.modal);
+    if(jual && num(s.jual)) jual.value = num(s.jual);
     if(num(s.qty)<=0){ hint.textContent='Stok '+s.part+' habis (0). Lanjutkan hanya bila part tersedia.'; hint.className='stock-hint bad'; }
-    else { hint.textContent='Stok '+s.part+': '+num(s.qty)+' tersedia, modal '+rp(s.modal); hint.className='stock-hint ok'; }
+    else { hint.textContent='Stok '+s.part+': '+num(s.qty)+' tersedia, modal '+rp(s.modal)+', jual '+rp(s.jual); hint.className='stock-hint ok'; }
     calc();
   } else {
+    if(!partNameOf(row)){ if(modal) modal.value=''; if(jual) jual.value=''; calc(); }
     hint.textContent=''; hint.className='stock-hint';
   }
 }
