@@ -159,6 +159,7 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(12px + env(safe-area-in
 @media(min-width:720px){.sheet{border-radius:var(--r-lg)}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 .sheet h2{margin:0 0 16px;font:700 1.1rem var(--head)}
+.sheet-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;padding:4px 0;border:0;background:transparent;color:var(--accent);font:600 .9rem var(--head);cursor:pointer}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:420px){.two{grid-template-columns:1fr}}
 .sts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
@@ -558,8 +559,13 @@ function attnHtml(){
 }
 
 /* ---------- sheet ---------- */
-function openSheet(html){ $('#sheet').innerHTML = html; $('#ov').hidden = false; document.body.style.overflow='hidden'; }
-function closeSheet(){ $('#ov').hidden = true; document.body.style.overflow=''; hideAsk(); }
+/* Tombol kembali Android: setiap sheet mendorong satu entri history, jadi
+   tombol kembali menutup sheet (bukan menutup aplikasi). Menutup lewat
+   tombol/tap-luar/Escape menghapus entri itu lagi via history.back(). */
+let sheetPushed = false, expectPop = false;
+function openSheet(html){ $('#sheet').innerHTML = '<button type="button" class="sheet-back" data-x="close">← Kembali</button>'+html; $('#ov').hidden = false; document.body.style.overflow='hidden'; if(!sheetPushed){ try{ history.pushState({sheet:1}, ''); sheetPushed = true; }catch(e){} } }
+function closeSheet(fromPop){ if($('#ov').hidden) return; $('#ov').hidden = true; document.body.style.overflow=''; hideAsk(); if(sheetPushed){ sheetPushed = false; if(!fromPop){ expectPop = true; try{ history.back(); }catch(e){ expectPop = false; } } } }
+window.addEventListener('popstate', ()=>{ if(expectPop){ expectPop = false; return; } if(!$('#ov').hidden) closeSheet(true); });
 
 const val = id => ($('#'+id)||{}).value || '';
 const GAR_DEF = 'Garansi untuk kerusakan yang sama. Tidak berlaku bila jatuh/terkena air.';
