@@ -647,7 +647,7 @@ function fillItems(list){ $('#items').innerHTML = ''; (list.length ? list : [{}]
 function collect(){
   const merk = val('f-merk').trim(), tipe = val('f-tipe').trim(),
         its = readItems(), c = calc(), names = its.map(i=>i.name).filter(Boolean).join(', ');
-  return {nama:val('f-nama').trim(), hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe, kunci:val('f-kunci'),
+  return {nama:val('f-nama').trim()||'Umum', hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe, kunci:val('f-kunci'),
     perangkat:(merk+' '+tipe).trim(), keluhan:names, kerusakan:names,
     rincian:its.filter(i=>i.name||i.part).map(i=>(i.name||i.part)+' '+rp(i.jasa+partPrice(i))).join(' + '),
     items:JSON.stringify(its), diskon:c.dis, dp:c.dp, biaya:c.net||'', lunas:$('#f-lunas').checked,
@@ -655,7 +655,7 @@ function collect(){
     fotoSebelum:foto.b, fotoSesudah:foto.a};
 }
 function formError(p){
-  if(!p.nama || !p.perangkat) return 'Isi nama dan merk/tipe HP dulu';
+  if(!p.perangkat) return 'Isi merk/tipe HP dulu';
   if(digits(p.hp).length < 4) return 'Nomor HP minimal 4 digit';
   return '';
 }
