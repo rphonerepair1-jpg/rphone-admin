@@ -143,9 +143,11 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(12px + env(safe-area-in
 .empty{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--rule-2);border-radius:var(--r-md);background:transparent}
 .empty b{display:block;margin-bottom:8px;color:var(--ink);font-size:1.02rem}
 /* perlu perhatian: servis selesai hampir lewat batas ambil / garansi mau habis */
-.attn{grid-column:1/-1;margin:0 0 12px;padding:16px;border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:var(--r-md);background:color-mix(in srgb,var(--amber) 8%,transparent)}
-.attn h3{margin:0 0 4px;font:700 .78rem var(--head);color:var(--amber)}
-.attn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px dashed var(--rule);background:none;text-align:left;color:var(--ink);font-size:.88rem;cursor:pointer}
+.attn{grid-column:1/-1;margin:0 0 12px;padding:4px 16px;border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:var(--r-md);background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.attn-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 0;border:0;background:none;text-align:left;cursor:pointer}
+.attn-head h3{margin:0;font:700 .78rem var(--head);color:var(--amber)}
+.attn-head span{flex:0 0 auto;color:var(--amber);font-size:.8rem;font-weight:600;white-space:nowrap}
+.attn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px dashed var(--rule);background:none;text-align:left;color:var(--ink);font-size:.88rem;cursor:pointer}
 .attn-row:first-of-type{border-top:0}
 .attn-row b{font-weight:700}
 .attn-row span{flex:0 0 auto;color:var(--amber);font-size:.8rem;white-space:nowrap}
@@ -552,9 +554,12 @@ function attnList(){
   });
   return out;
 }
+let attnOpen = false;
 function attnHtml(){
   const a = attnList(); if(!a.length) return '';
-  return '<div class="attn"><h3>Perlu perhatian</h3>'+a.map(x=>
+  const head = '<button type="button" class="attn-head" data-attn-toggle="1"><h3>Perlu perhatian ('+a.length+')</h3><span>'+(attnOpen ? 'Sembunyikan ▴' : 'Lihat ▾')+'</span></button>';
+  if(!attnOpen) return '<div class="attn">'+head+'</div>';
+  return '<div class="attn">'+head+a.map(x=>
     '<button type="button" class="attn-row" data-attn="'+h(x.it.id)+'"><b>#'+h(x.it.id)+', '+h(x.it.nama||'')+', '+h(x.it.perangkat||'')+'</b><span>'+h(x.txt)+'</span></button>').join('')+'</div>';
 }
 
@@ -1370,6 +1375,7 @@ function renderActivity(){
 
 /* ---------- handler klik untuk data-x baru (listener terpisah; handler lama tidak disentuh) ---------- */
 document.addEventListener('click', e=>{
+  if(e.target.closest('[data-attn-toggle]')){ attnOpen = !attnOpen; render(); return; }
   const a = e.target.closest('[data-attn]');
   if(a){ editSheet(a.dataset.attn); return; }
   const t = e.target.closest('[data-x]'); if(!t) return;
