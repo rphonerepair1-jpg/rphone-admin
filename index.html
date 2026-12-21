@@ -623,7 +623,7 @@ function servisForm(it){
   }
   const unitRow = u => { const m = P_MERK.find(x=>x!=='Lainnya' && u.toLowerCase().startsWith(x.toLowerCase()));
     const um = m||'', ut = m ? u.slice(m.length).trim() : u;
-    return '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(um)+'"/><input class="u-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(ut)+'"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button></div>'; };
+    return '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(um)+'"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(ut)+'"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button></div>'; };
   const lk = items.find(i=>i.ketgaransi);
   const gv = edit ? (it.garansi==null ? '' : it.garansi) : 30;
   const kv = edit ? (it.ketgaransi||'') : (lk ? lk.ketgaransi : GAR_DEF);
@@ -669,7 +669,7 @@ function fillItems(list){ $('#items').innerHTML = ''; (list.length ? list : [{}]
 function addUnit(){
   const box = $('#units'); if(!box) return;
   const d = document.createElement('div'); d.className = 'unit-row';
-  d.innerHTML = '<input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP"/><input class="u-tipe" autocomplete="off" placeholder="Tipe HP"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button>';
+  d.innerHTML = '<input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button>';
   box.appendChild(d); d.querySelector('.u-merk').focus();
 }
 function collect(){
@@ -889,7 +889,12 @@ document.addEventListener('change', async e => {
   catch(err){ toast('Foto gagal dibaca', true); }
 });
 document.addEventListener('change', e => { if(e.target.id==='f-dis'){ $('#disbox').hidden = !e.target.checked; calc(); } if(e.target.id==='f-lunas') calc(); if(e.target.id==='f-merk') refreshTipeList(); });
-document.addEventListener('input', e => { if(e.target.id==='f-merk') refreshTipeList(); if(e.target.closest('#items') || e.target.id==='f-diskon' || e.target.id==='f-dp') calc(); });
+document.addEventListener('input', e => { if(e.target.id==='f-merk') refreshTipeList();
+  if(e.target.classList && e.target.classList.contains('u-merk')){ const d = $('#dl-tipe'); if(d) d.innerHTML = tipeByMerk(e.target.value.trim()).map(v=>'<option value="'+h(v)+'">').join(''); }
+  if(e.target.closest('#items') || e.target.id==='f-diskon' || e.target.id==='f-dp') calc(); });
+document.addEventListener('focusin', e => { if(e.target.id==='f-tipe') refreshTipeList();
+  if(e.target.classList && e.target.classList.contains('u-tipe')){ const r = e.target.closest('.unit-row'), d = $('#dl-tipe');
+    if(r && d) d.innerHTML = tipeByMerk((r.querySelector('.u-merk').value||'').trim()).map(v=>'<option value="'+h(v)+'">').join(''); } });
 
 /* ---------- peringatan saat status diubah ---------- */
 function hideAsk(){ clearTimeout(askToast.t); const a = $('#ask'); if(a) a.hidden = true; }
