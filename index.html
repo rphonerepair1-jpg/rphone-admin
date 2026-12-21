@@ -194,6 +194,8 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .rowp{display:flex;gap:8px;align-items:stretch;margin:0 0 12px}
 .rowp input{flex:1 1 auto;min-width:0}
 .rowp .btn{flex:0 0 auto;padding:0 16px}
+.unit-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:0 0 10px}
+.unit-row .btn{min-height:36px;padding:0 12px;font-size:1rem}
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ph{display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--rule-2);border-radius:var(--r-md);background:var(--inset) center/cover no-repeat;color:var(--muted);cursor:pointer}
 .ph svg{width:26px;height:26px}
@@ -611,10 +613,17 @@ function servisForm(it){
   const sel = (id,ph,list,cur) => { if(cur && list.indexOf(cur)<0) list = list.concat([cur]);
     return '<select id="'+id+'"><option value="">'+ph+'</option>'+list.map(v=>'<option'+(v===cur?' selected':'')+'>'+h(v)+'</option>').join('')+'</select>'; };
   let merk = it.merk||'', tipe = it.tipe||'';
-  if(edit && !merk && !tipe){ /* data lama: pecah "Samsung A12" jadi merk + tipe */
+  const units = String(it.perangkat||'').split(' + ').map(s=>s.trim()).filter(Boolean);
+  if(edit && units.length>1){ /* banyak unit: unit pertama dari merk/tipe tersimpan, sisanya dari perangkat */
+    if(!merk && !tipe){ const pf = units[0], m = P_MERK.find(x=>x!=='Lainnya' && pf.toLowerCase().startsWith(x.toLowerCase()));
+      if(m){ merk = m; tipe = pf.slice(m.length).trim(); } else tipe = pf; }
+  } else if(edit && !merk && !tipe){ /* data lama: pecah "Samsung A12" jadi merk + tipe */
     const pf = String(it.perangkat||'').trim(), m = P_MERK.find(x=>x!=='Lainnya' && pf.toLowerCase().startsWith(x.toLowerCase()));
     if(m){ merk = m; tipe = pf.slice(m.length).trim(); } else tipe = pf;
   }
+  const unitRow = u => { const m = P_MERK.find(x=>x!=='Lainnya' && u.toLowerCase().startsWith(x.toLowerCase()));
+    const um = m||'', ut = m ? u.slice(m.length).trim() : u;
+    return '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(um)+'"/><input class="u-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(ut)+'"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button></div>'; };
   const lk = items.find(i=>i.ketgaransi);
   const gv = edit ? (it.garansi==null ? '' : it.garansi) : 30;
   const kv = edit ? (it.ketgaransi||'') : (lk ? lk.ketgaransi : GAR_DEF);
@@ -628,6 +637,9 @@ function servisForm(it){
     '<div class="sec"><h3>Detail perangkat</h3>'+
     '<div class="f"><input id="f-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(merk)+'"/></div>'+
     '<div class="f"><input id="f-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(tipe)+'"/></div>'+
+    '<div id="units">'+units.slice(1).map(unitRow).join('')+'</div>'+
+    '<button type="button" class="addi" data-x="addunit">+ Tambah HP lain (satu kode servis)</button>'+
+    '<p class="hint">Pelanggan bawa lebih dari 1 HP? Tambahkan unitnya di sini, tetap satu kode servis dan biaya gabungan.</p>'+
     '<div class="f"><label for="f-kunci">Tipe Kunci Layar</label>'+sel('f-kunci','',['None','Pola','PIN','Password'],it.kunci||'None').replace('<option value=""></option>','')+'</div></div>'+
     '<div class="sec"><h3>Dokumentasi unit (opsional)</h3><div class="photos">'+ph('b')+ph('a')+'</div></div>'+
     '<div class="sec"><h3>Rincian perbaikan</h3><div id="items"></div>'+
@@ -654,11 +666,20 @@ function itemsOf(it){
   return (nm || b) ? [{part:'', name:nm, jasa:b, modal:0}] : [];
 }
 function fillItems(list){ $('#items').innerHTML = ''; (list.length ? list : [{}]).forEach(addItem); }
+function addUnit(){
+  const box = $('#units'); if(!box) return;
+  const d = document.createElement('div'); d.className = 'unit-row';
+  d.innerHTML = '<input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP"/><input class="u-tipe" autocomplete="off" placeholder="Tipe HP"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button>';
+  box.appendChild(d); d.querySelector('.u-merk').focus();
+}
 function collect(){
   const merk = val('f-merk').trim(), tipe = val('f-tipe').trim(),
         its = readItems(), c = calc(), names = its.map(i=>i.name).filter(Boolean).join(', ');
+  const extra = Array.from(document.querySelectorAll('#units .unit-row')).map(r =>
+    ((r.querySelector('.u-merk').value||'').trim()+' '+(r.querySelector('.u-tipe').value||'').trim()).trim()).filter(Boolean);
+  const allUnits = [(merk+' '+tipe).trim()].concat(extra).filter(Boolean);
   return {nama:val('f-nama').trim()||'Umum', hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe, kunci:val('f-kunci'),
-    perangkat:(merk+' '+tipe).trim(), keluhan:names, kerusakan:names,
+    perangkat:allUnits.join(' + '), keluhan:names, kerusakan:names,
     rincian:its.filter(i=>i.name||i.part).map(i=>(i.name||i.part)+' '+rp(i.jasa+partPrice(i))).join(' + '),
     items:JSON.stringify(its), diskon:c.dis, dp:c.dp, biaya:c.net||'', lunas:$('#f-lunas').checked,
     status:val('f-status'), catatan:val('f-catatan'), garansi:val('f-garansi').trim(), ketgaransi:val('f-ketgaransi').trim(), ket:val('f-ket').trim(),
@@ -740,6 +761,8 @@ document.addEventListener('click', ev => {
   if(t.dataset.k){ const e = $('#f-keluhan'); e.value = e.value.trim() ? e.value.trim()+', '+t.dataset.k : t.dataset.k; return; }
   if(t.dataset.j){ if(lpFired){ lpFired = false; return; } t.closest('.it').querySelector('.i-harga').value = t.dataset.j; return calc(); }
   if(t.dataset.x==='additem') return addItem();
+  if(t.dataset.x==='addunit') return addUnit();
+  if(t.dataset.x==='delunit'){ t.closest('.unit-row').remove(); return; }
   if(t.dataset.x==='delitem'){ const b=$('#items'); if(b.children.length>1) t.closest('.it').remove(); else b.querySelectorAll('input').forEach(i=>i.value=''); b.querySelectorAll('.itop span').forEach((x,n)=>x.textContent='Item #'+(n+1)); return calc(); }
   if(t.dataset.g){ $('#f-garansi').value = t.dataset.g; return; }
   if(t.dataset.b){ $('#f-biaya').value = t.dataset.b; return; }
