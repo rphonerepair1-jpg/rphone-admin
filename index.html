@@ -446,6 +446,11 @@ function hist(it){
 }
 function garText(it){
   if(it.status==='Batal') return ['no','Batal, tanpa garansi'];
+  const parts = String(it.garansi==null?'':it.garansi).split(' + ').map(x=>x.trim());
+  if(parts.length>1){
+    const rs = parts.map((p,n)=>{ const r = garText(Object.assign({}, it, {garansi:p})); return [r[0], 'Unit '+(n+1)+': '+r[1]]; });
+    return [rs.some(r=>r[0]==='ok') ? 'ok' : (rs.every(r=>r[0]==='no') ? 'no' : ''), rs.map(r=>r[1]).join('; ')];
+  }
   const hr = (it.garansi===''||it.garansi==null) ? null : Number(it.garansi);
   if(hr==null) return ['','Belum diisi'];
   if(!hr) return ['no','Tanpa garansi'];
@@ -629,11 +634,16 @@ function servisForm(it){
     const pf = String(it.perangkat||'').trim(), m = P_MERK.find(x=>x!=='Lainnya' && pf.toLowerCase().startsWith(x.toLowerCase()));
     if(m){ merk = m; tipe = pf.slice(m.length).trim(); } else tipe = pf;
   }
+  const kunciList = String(it.kunci||'').split(' + ').map(x=>x.trim());
+  const garList = String(it.garansi==null?'':it.garansi).split(' + ').map(x=>x.trim());
+  const kunciSel = (cls,cur) => '<select class="'+cls+'">'+['None','Pola','PIN','Password'].map(v=>'<option'+(v===(cur||'None')?' selected':'')+'>'+v+'</option>').join('')+'</select>';
+  const garField = (cls,cur) => '<input class="'+cls+'" inputmode="numeric" placeholder="Garansi (hari)" value="'+h(cur==null?'':cur)+'"/><div class="sug">'+[0,7,14,30,90].map(n=>'<button type="button" class="chip" data-g="'+n+'">'+(n||'Tanpa')+'</button>').join('')+'</div>';
   const unitRow = (u,n) => { const m = P_MERK.find(x=>x!=='Lainnya' && u.toLowerCase().startsWith(x.toLowerCase()));
     const um = m||'', ut = m ? u.slice(m.length).trim() : u;
     return '<div class="unit-block"><div class="unit-head"><span>Unit '+(n+2)+'</span><button type="button" class="btn mini warn" data-x="delunit">Hapus unit ini</button></div>'+
       '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(um)+'"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(ut)+'"/></div>'+
-      '<div class="unit-items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button></div>'; };
+      '<div class="unit-items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button>'+
+      '<div class="pair"><div><label>Kunci layar</label>'+kunciSel('u-kunci', kunciList[n+1])+'</div><div><label>Garansi unit ini</label>'+garField('u-garansi', garList[n+1]==null?'30':garList[n+1])+'</div></div></div>'; };
   const lk = items.find(i=>i.ketgaransi);
   const gv = edit ? (it.garansi==null ? '' : it.garansi) : 30;
   const kv = edit ? (it.ketgaransi||'') : (lk ? lk.ketgaransi : GAR_DEF);
@@ -648,11 +658,12 @@ function servisForm(it){
     '<div class="unit-block"><div class="unit-head"><span>Unit 1</span></div>'+
     '<div class="f"><input id="f-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(merk)+'"/></div>'+
     '<div class="f"><input id="f-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(tipe)+'"/></div>'+
-    '<div class="unit-items" id="items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button></div>'+
+    '<div class="unit-items" id="items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button>'+
+    '<div class="pair"><div><label>Kunci layar</label>'+kunciSel('u-kunci', kunciList[0])+'</div><div><label>Garansi unit ini</label>'+garField('u-garansi', edit ? (garList[0]||'') : '30')+'</div></div></div>'+
     '<div id="units">'+units.slice(1).map(unitRow).join('')+'</div>'+
     '<button type="button" class="addi" data-x="addunit">+ Tambah unit lain (satu kode servis)</button>'+
     '<p class="hint">Pelanggan bawa lebih dari 1 HP? Tambahkan unitnya di sini — tiap HP punya rincian kerusakannya sendiri, tetap satu kode servis dan total biaya gabungan.</p>'+
-    '<div class="f"><label for="f-kunci">Tipe Kunci Layar</label>'+sel('f-kunci','',['None','Pola','PIN','Password'],it.kunci||'None').replace('<option value=""></option>','')+'</div></div>'+
+    '</div>'+
     '<div class="sec"><h3>Dokumentasi unit (opsional)</h3><div class="photos">'+ph('b')+ph('a')+'</div></div>'+
     '<div class="sec"><h3>Biaya gabungan</h3>'+
     '<div class="tot"><span>Total estimasi biaya</span><b id="f-total">Rp 0</b></div>'+
@@ -664,8 +675,8 @@ function servisForm(it){
     (edit ? '<div class="f"><input id="f-ket" autocomplete="off" placeholder="Keterangan untuk pelanggan (tampil di riwayat saat status diubah)"/></div>' : '')+
     '<label class="ck"><input type="checkbox" id="f-lunas"'+(it.lunas==='Ya'?' checked':'')+'/> Status Pembayaran Lunas</label>'+
     '<div class="f"><textarea id="f-catatan" rows="2" placeholder="Catatan Teknisi (tidak tampil di blog)">'+h(it.catatan)+'</textarea></div></div>'+
-    '<div class="sec" id="sec-garansi"><h3>Garansi</h3>'+
-    '<div class="f"><label for="f-garansi">Garansi (hari)</label><input id="f-garansi" inputmode="numeric" value="'+h(gv)+'"/><div class="sug">'+[0,7,14,30,90].map(n=>'<button type="button" class="chip" data-g="'+n+'">'+(n||'Tanpa')+'</button>').join('')+'</div></div>'+
+    '<div class="sec" id="sec-garansi"><h3>Syarat garansi</h3>'+
+    '<p class="hint">Lama garansi diisi per unit di blok masing-masing; syaratnya berlaku sama untuk semua unit.</p>'+
     '<div class="f"><label for="f-ketgaransi">Syarat garansi</label><textarea id="f-ketgaransi" rows="2">'+h(kv)+'</textarea></div></div>'+
     dl('dl-n',uniq(items.map(i=>i.nama)))+dl('dl-k',uniq(items.map(i=>i.kerusakan).concat(P_KEL)))+
     dl('dl-p',uniq(P_PART.concat(items.flatMap(i=>{ try{ return JSON.parse(i.items||'[]').map(x=>x.part); }catch(e){ return []; } }))))+
@@ -689,7 +700,9 @@ function addUnit(){
   const d = document.createElement('div'); d.className = 'unit-block';
   d.innerHTML = '<div class="unit-head"><span>Unit '+n+'</span><button type="button" class="btn mini warn" data-x="delunit">Hapus unit ini</button></div>'+
     '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP"/></div>'+
-    '<div class="unit-items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button>';
+    '<div class="unit-items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button>'+
+    '<div class="pair"><div><label>Kunci layar</label><select class="u-kunci"><option>None</option><option>Pola</option><option>PIN</option><option>Password</option></select></div>'+
+    '<div><label>Garansi unit ini</label><input class="u-garansi" inputmode="numeric" placeholder="Garansi (hari)" value="30"/><div class="sug">'+[0,7,14,30,90].map(x=>'<button type="button" class="chip" data-g="'+x+'">'+(x||'Tanpa')+'</button>').join('')+'</div></div></div>';
   box.appendChild(d); addItem({}, d.querySelector('.unit-items')); d.querySelector('.u-merk').focus();
 }
 function collect(){
@@ -702,11 +715,14 @@ function collect(){
     const ks = its.filter(i=>(Number(i.unit)||0)===n).map(i=>i.name).filter(Boolean);
     return ks.length ? u+': '+ks.join(', ') : '';
   }).filter(Boolean).join('; ');
-  return {nama:val('f-nama').trim()||'Umum', hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe, kunci:val('f-kunci'),
+  const kunciAll = [...document.querySelectorAll('.unit-block .u-kunci')].map(e=>e.value);
+  const garAll = [...document.querySelectorAll('.unit-block .u-garansi')].map(e=>e.value.trim());
+  return {nama:val('f-nama').trim()||'Umum', hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe,
+    kunci:allUnits.length>1 ? kunciAll.slice(0,allUnits.length).join(' + ') : (kunciAll[0]||'None'),
     perangkat:allUnits.join(' + '), keluhan:keluhanUnits||names, kerusakan:names,
     rincian:its.filter(i=>i.name||i.part).map(i=>(allUnits[Number(i.unit)||0] ? allUnits[Number(i.unit)||0]+' — ' : '')+(i.name||i.part)+' '+rp(i.jasa+partPrice(i))).join(' + '),
     items:JSON.stringify(its), diskon:c.dis, dp:c.dp, biaya:c.net||'', lunas:$('#f-lunas').checked,
-    status:val('f-status'), catatan:val('f-catatan'), garansi:val('f-garansi').trim(), ketgaransi:val('f-ketgaransi').trim(), ket:val('f-ket').trim(),
+    status:val('f-status'), catatan:val('f-catatan'), garansi:allUnits.length>1 ? garAll.slice(0,allUnits.length).join(' + ') : (garAll[0]||''), ketgaransi:val('f-ketgaransi').trim(), ket:val('f-ket').trim(),
     fotoSebelum:foto.b, fotoSesudah:foto.a};
 }
 function formError(p){
@@ -788,7 +804,7 @@ document.addEventListener('click', ev => {
   if(t.dataset.x==='addunit') return addUnit();
   if(t.dataset.x==='delunit'){ t.closest('.unit-block').remove(); document.querySelectorAll('.unit-block .unit-head span').forEach((x,n)=>x.textContent='Unit '+(n+1)); return calc(); }
   if(t.dataset.x==='delitem'){ const b=t.closest('.unit-items'); if(b.children.length>1) t.closest('.it').remove(); else b.querySelectorAll('input').forEach(i=>i.value=''); b.querySelectorAll('.itop span').forEach((x,n)=>x.textContent='Item #'+(n+1)); return calc(); }
-  if(t.dataset.g){ $('#f-garansi').value = t.dataset.g; return; }
+  if(t.dataset.g){ const b = t.closest('.unit-block'), inp = b && b.querySelector('.u-garansi'); if(inp) inp.value = t.dataset.g; return; }
   if(t.dataset.b){ $('#f-biaya').value = t.dataset.b; return; }
   const x = t.dataset.x;
   if(x==='close') return closeSheet();
@@ -930,13 +946,13 @@ function askToast(msg, acts){
   a.hidden = false; clearTimeout(askToast.t); askToast.t = setTimeout(hideAsk, 12000);
 }
 function focusGaransi(){
-  const el = $('#f-garansi'), sec = $('#sec-garansi'); if(!el) return;
+  const el = document.querySelector('.u-garansi'), sec = el && el.closest('.unit-block'); if(!el) return;
   el.scrollIntoView({behavior:'smooth', block:'center'});
   sec.classList.remove('flash'); void sec.offsetWidth; sec.classList.add('flash');
   setTimeout(()=>{ try{ el.focus({preventScroll:true}); el.select(); }catch(e){} }, 400);
 }
 function statusHint(st){
-  if(st==='Selesai' && val('f-garansi').trim()===''){
+  if(st==='Selesai' && [...document.querySelectorAll('.u-garansi')].some(e=>e.value.trim()==='')){
     askToast('Garansi belum diisi. Mau diisi sekarang?', [{t:'Isi garansi', f:focusGaransi}, {t:'Lewati'}]);
   }else if(st==='Sudah diambil' && !$('#f-lunas').checked){
     askToast('Pembayaran belum ditandai lunas. Centang "Status Pembayaran Lunas"?', [
