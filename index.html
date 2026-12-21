@@ -196,6 +196,7 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .rowp .btn{flex:0 0 auto;padding:0 16px}
 .unit-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:0 0 10px}
 .unit-row .btn{min-height:36px;padding:0 12px;font-size:1rem}
+.unit-row .u-keluhan{grid-column:1/-1}
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ph{display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--rule-2);border-radius:var(--r-md);background:var(--inset) center/cover no-repeat;color:var(--muted);cursor:pointer}
 .ph svg{width:26px;height:26px}
@@ -621,9 +622,11 @@ function servisForm(it){
     const pf = String(it.perangkat||'').trim(), m = P_MERK.find(x=>x!=='Lainnya' && pf.toLowerCase().startsWith(x.toLowerCase()));
     if(m){ merk = m; tipe = pf.slice(m.length).trim(); } else tipe = pf;
   }
+  const kelUnits = {};
+  String(it.keluhan||'').split('; ').forEach(p=>{ const i = p.indexOf(': '); if(i>0) kelUnits[p.slice(0,i).trim()] = p.slice(i+2).trim(); });
   const unitRow = u => { const m = P_MERK.find(x=>x!=='Lainnya' && u.toLowerCase().startsWith(x.toLowerCase()));
     const um = m||'', ut = m ? u.slice(m.length).trim() : u;
-    return '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(um)+'"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(ut)+'"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button></div>'; };
+    return '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(um)+'"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(ut)+'"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button><input class="u-keluhan" list="dl-k" autocomplete="off" placeholder="Kerusakan HP ini" value="'+h(kelUnits[u]||'')+'"/></div>'; };
   const lk = items.find(i=>i.ketgaransi);
   const gv = edit ? (it.garansi==null ? '' : it.garansi) : 30;
   const kv = edit ? (it.ketgaransi||'') : (lk ? lk.ketgaransi : GAR_DEF);
@@ -637,6 +640,7 @@ function servisForm(it){
     '<div class="sec"><h3>Detail perangkat</h3>'+
     '<div class="f"><input id="f-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(merk)+'"/></div>'+
     '<div class="f"><input id="f-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(tipe)+'"/></div>'+
+    '<div class="f"><input id="f-keluhan1" list="dl-k" autocomplete="off" placeholder="Kerusakan HP ini" value="'+h(units.length ? (kelUnits[units[0]]||'') : '')+'"/></div>'+
     '<div id="units">'+units.slice(1).map(unitRow).join('')+'</div>'+
     '<button type="button" class="addi" data-x="addunit">+ Tambah HP lain (satu kode servis)</button>'+
     '<p class="hint">Pelanggan bawa lebih dari 1 HP? Tambahkan unitnya di sini, tetap satu kode servis dan biaya gabungan.</p>'+
@@ -669,17 +673,21 @@ function fillItems(list){ $('#items').innerHTML = ''; (list.length ? list : [{}]
 function addUnit(){
   const box = $('#units'); if(!box) return;
   const d = document.createElement('div'); d.className = 'unit-row';
-  d.innerHTML = '<input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button>';
+  d.innerHTML = '<input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button><input class="u-keluhan" list="dl-k" autocomplete="off" placeholder="Kerusakan HP ini"/>';
   box.appendChild(d); d.querySelector('.u-merk').focus();
 }
 function collect(){
   const merk = val('f-merk').trim(), tipe = val('f-tipe').trim(),
         its = readItems(), c = calc(), names = its.map(i=>i.name).filter(Boolean).join(', ');
-  const extra = Array.from(document.querySelectorAll('#units .unit-row')).map(r =>
-    ((r.querySelector('.u-merk').value||'').trim()+' '+(r.querySelector('.u-tipe').value||'').trim()).trim()).filter(Boolean);
-  const allUnits = [(merk+' '+tipe).trim()].concat(extra).filter(Boolean);
+  const extraRows = Array.from(document.querySelectorAll('#units .unit-row')).map(r => ({
+    u: ((r.querySelector('.u-merk').value||'').trim()+' '+(r.querySelector('.u-tipe').value||'').trim()).trim(),
+    k: (r.querySelector('.u-keluhan') ? r.querySelector('.u-keluhan').value : '').trim()
+  })).filter(x=>x.u);
+  const unitKel = [{u:(merk+' '+tipe).trim(), k:val('f-keluhan1').trim()}].concat(extraRows).filter(x=>x.u);
+  const allUnits = unitKel.map(x=>x.u);
+  const keluhanUnits = unitKel.filter(x=>x.k).map(x=>x.u+': '+x.k).join('; ');
   return {nama:val('f-nama').trim()||'Umum', hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe, kunci:val('f-kunci'),
-    perangkat:allUnits.join(' + '), keluhan:names, kerusakan:names,
+    perangkat:allUnits.join(' + '), keluhan:keluhanUnits||names, kerusakan:names,
     rincian:its.filter(i=>i.name||i.part).map(i=>(i.name||i.part)+' '+rp(i.jasa+partPrice(i))).join(' + '),
     items:JSON.stringify(its), diskon:c.dis, dp:c.dp, biaya:c.net||'', lunas:$('#f-lunas').checked,
     status:val('f-status'), catatan:val('f-catatan'), garansi:val('f-garansi').trim(), ketgaransi:val('f-ketgaransi').trim(), ket:val('f-ket').trim(),
