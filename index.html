@@ -194,9 +194,11 @@ header.bar{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-in
 .rowp{display:flex;gap:8px;align-items:stretch;margin:0 0 12px}
 .rowp input{flex:1 1 auto;min-width:0}
 .rowp .btn{flex:0 0 auto;padding:0 16px}
-.unit-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:0 0 10px}
+.unit-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 10px}
 .unit-row .btn{min-height:36px;padding:0 12px;font-size:1rem}
-.unit-row .u-keluhan{grid-column:1/-1}
+.unit-block{margin:0 0 14px;padding:14px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card)}
+.unit-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;font:600 .85rem var(--head);color:var(--accent)}
+.unit-block .f{margin:0 0 10px}
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ph{display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--rule-2);border-radius:var(--r-md);background:var(--inset) center/cover no-repeat;color:var(--muted);cursor:pointer}
 .ph svg{width:26px;height:26px}
@@ -622,11 +624,11 @@ function servisForm(it){
     const pf = String(it.perangkat||'').trim(), m = P_MERK.find(x=>x!=='Lainnya' && pf.toLowerCase().startsWith(x.toLowerCase()));
     if(m){ merk = m; tipe = pf.slice(m.length).trim(); } else tipe = pf;
   }
-  const kelUnits = {};
-  String(it.keluhan||'').split('; ').forEach(p=>{ const i = p.indexOf(': '); if(i>0) kelUnits[p.slice(0,i).trim()] = p.slice(i+2).trim(); });
-  const unitRow = u => { const m = P_MERK.find(x=>x!=='Lainnya' && u.toLowerCase().startsWith(x.toLowerCase()));
+  const unitRow = (u,n) => { const m = P_MERK.find(x=>x!=='Lainnya' && u.toLowerCase().startsWith(x.toLowerCase()));
     const um = m||'', ut = m ? u.slice(m.length).trim() : u;
-    return '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(um)+'"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(ut)+'"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button><input class="u-keluhan" list="dl-k" autocomplete="off" placeholder="Kerusakan HP ini" value="'+h(kelUnits[u]||'')+'"/></div>'; };
+    return '<div class="unit-block"><div class="unit-head"><span>Unit '+(n+2)+'</span><button type="button" class="btn mini warn" data-x="delunit">Hapus unit ini</button></div>'+
+      '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(um)+'"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(ut)+'"/></div>'+
+      '<div class="unit-items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button></div>'; };
   const lk = items.find(i=>i.ketgaransi);
   const gv = edit ? (it.garansi==null ? '' : it.garansi) : 30;
   const kv = edit ? (it.ketgaransi||'') : (lk ? lk.ketgaransi : GAR_DEF);
@@ -637,17 +639,17 @@ function servisForm(it){
     '<div class="f"><input id="f-nama" list="dl-n" autocomplete="off" autocapitalize="words" placeholder="Nama Pelanggan (Umum)" value="'+h(it.nama)+'"/></div>'+
     '<div class="rowp"><input id="f-hp" inputmode="tel" autocomplete="off" placeholder="Nomor HP WhatsApp" value="'+h(it.hp)+'"/><button type="button" class="btn" data-pick="1">Ambil</button></div>'+
     '<div class="f"><input id="f-alamat" autocomplete="off" placeholder="Alamat" value="'+h(it.alamat)+'"/></div></div>'+
-    '<div class="sec"><h3>Detail perangkat</h3>'+
+    '<div class="sec"><h3>Detail perangkat &amp; kerusakan</h3>'+
+    '<div class="unit-block"><div class="unit-head"><span>Unit 1</span></div>'+
     '<div class="f"><input id="f-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP" value="'+h(merk)+'"/></div>'+
     '<div class="f"><input id="f-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP" value="'+h(tipe)+'"/></div>'+
-    '<div class="f"><input id="f-keluhan1" list="dl-k" autocomplete="off" placeholder="Kerusakan HP ini" value="'+h(units.length ? (kelUnits[units[0]]||'') : '')+'"/></div>'+
+    '<div class="unit-items" id="items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button></div>'+
     '<div id="units">'+units.slice(1).map(unitRow).join('')+'</div>'+
-    '<button type="button" class="addi" data-x="addunit">+ Tambah HP lain (satu kode servis)</button>'+
-    '<p class="hint">Pelanggan bawa lebih dari 1 HP? Tambahkan unitnya di sini, tetap satu kode servis dan biaya gabungan.</p>'+
+    '<button type="button" class="addi" data-x="addunit">+ Tambah unit lain (satu kode servis)</button>'+
+    '<p class="hint">Pelanggan bawa lebih dari 1 HP? Tambahkan unitnya di sini — tiap HP punya rincian kerusakannya sendiri, tetap satu kode servis dan total biaya gabungan.</p>'+
     '<div class="f"><label for="f-kunci">Tipe Kunci Layar</label>'+sel('f-kunci','',['None','Pola','PIN','Password'],it.kunci||'None').replace('<option value=""></option>','')+'</div></div>'+
     '<div class="sec"><h3>Dokumentasi unit (opsional)</h3><div class="photos">'+ph('b')+ph('a')+'</div></div>'+
-    '<div class="sec"><h3>Rincian perbaikan</h3><div id="items"></div>'+
-    '<button type="button" class="addi" data-x="additem">+ Tambah kerusakan lain (+)</button>'+
+    '<div class="sec"><h3>Biaya gabungan</h3>'+
     '<div class="tot"><span>Total estimasi biaya</span><b id="f-total">Rp 0</b></div>'+
     '<label class="ck"><input type="checkbox" id="f-dis"'+(dis?' checked':'')+'/> Gunakan Diskon</label>'+
     '<div class="f" id="disbox"'+(dis?'':' hidden')+'><input id="f-diskon" inputmode="numeric" placeholder="Nominal diskon (Rp)" value="'+(dis||'')+'"/></div>'+
@@ -669,26 +671,35 @@ function itemsOf(it){
   const nm = it.kerusakan || it.keluhan || '', b = num(it.biaya) + num(it.diskon); /* data lama tanpa rincian */
   return (nm || b) ? [{part:'', name:nm, jasa:b, modal:0}] : [];
 }
-function fillItems(list){ $('#items').innerHTML = ''; (list.length ? list : [{}]).forEach(addItem); }
+function fillItems(list){
+  const boxes = [...document.querySelectorAll('.unit-items')];
+  boxes.forEach(b=>b.innerHTML='');
+  const byUnit = boxes.map(()=>[]);
+  (list.length ? list : [{}]).forEach(i=>{ const u = Math.min(Number(i.unit)||0, boxes.length-1); byUnit[u].push(i); });
+  boxes.forEach((b,n)=>{ (byUnit[n].length ? byUnit[n] : [{}]).forEach(v=>addItem(v,b)); });
+}
 function addUnit(){
   const box = $('#units'); if(!box) return;
-  const d = document.createElement('div'); d.className = 'unit-row';
-  d.innerHTML = '<input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP"/><button type="button" class="btn mini warn" data-x="delunit" aria-label="Hapus unit">×</button><input class="u-keluhan" list="dl-k" autocomplete="off" placeholder="Kerusakan HP ini"/>';
-  box.appendChild(d); d.querySelector('.u-merk').focus();
+  const n = document.querySelectorAll('.unit-block').length + 1;
+  const d = document.createElement('div'); d.className = 'unit-block';
+  d.innerHTML = '<div class="unit-head"><span>Unit '+n+'</span><button type="button" class="btn mini warn" data-x="delunit">Hapus unit ini</button></div>'+
+    '<div class="unit-row"><input class="u-merk" list="dl-merk" autocomplete="off" placeholder="Merk HP"/><input class="u-tipe" list="dl-tipe" autocomplete="off" placeholder="Tipe HP"/></div>'+
+    '<div class="unit-items"></div><button type="button" class="addi" data-x="additem">+ Tambah kerusakan unit ini</button>';
+  box.appendChild(d); addItem({}, d.querySelector('.unit-items')); d.querySelector('.u-merk').focus();
 }
 function collect(){
   const merk = val('f-merk').trim(), tipe = val('f-tipe').trim(),
         its = readItems(), c = calc(), names = its.map(i=>i.name).filter(Boolean).join(', ');
-  const extraRows = Array.from(document.querySelectorAll('#units .unit-row')).map(r => ({
-    u: ((r.querySelector('.u-merk').value||'').trim()+' '+(r.querySelector('.u-tipe').value||'').trim()).trim(),
-    k: (r.querySelector('.u-keluhan') ? r.querySelector('.u-keluhan').value : '').trim()
-  })).filter(x=>x.u);
-  const unitKel = [{u:(merk+' '+tipe).trim(), k:val('f-keluhan1').trim()}].concat(extraRows).filter(x=>x.u);
-  const allUnits = unitKel.map(x=>x.u);
-  const keluhanUnits = unitKel.filter(x=>x.k).map(x=>x.u+': '+x.k).join('; ');
+  const extraUnits = Array.from(document.querySelectorAll('#units .unit-block')).map(r =>
+    ((r.querySelector('.u-merk').value||'').trim()+' '+(r.querySelector('.u-tipe').value||'').trim()).trim()).filter(Boolean);
+  const allUnits = [(merk+' '+tipe).trim()].concat(extraUnits).filter(Boolean);
+  const keluhanUnits = allUnits.map((u,n)=>{
+    const ks = its.filter(i=>(Number(i.unit)||0)===n).map(i=>i.name).filter(Boolean);
+    return ks.length ? u+': '+ks.join(', ') : '';
+  }).filter(Boolean).join('; ');
   return {nama:val('f-nama').trim()||'Umum', hp:val('f-hp'), alamat:val('f-alamat'), merk, tipe, kunci:val('f-kunci'),
     perangkat:allUnits.join(' + '), keluhan:keluhanUnits||names, kerusakan:names,
-    rincian:its.filter(i=>i.name||i.part).map(i=>(i.name||i.part)+' '+rp(i.jasa+partPrice(i))).join(' + '),
+    rincian:its.filter(i=>i.name||i.part).map(i=>(allUnits[Number(i.unit)||0] ? allUnits[Number(i.unit)||0]+' — ' : '')+(i.name||i.part)+' '+rp(i.jasa+partPrice(i))).join(' + '),
     items:JSON.stringify(its), diskon:c.dis, dp:c.dp, biaya:c.net||'', lunas:$('#f-lunas').checked,
     status:val('f-status'), catatan:val('f-catatan'), garansi:val('f-garansi').trim(), ketgaransi:val('f-ketgaransi').trim(), ket:val('f-ket').trim(),
     fotoSebelum:foto.b, fotoSesudah:foto.a};
@@ -744,7 +755,7 @@ function editHargaTpl(chip){
   if(!n || n < 1 || n > 9999){ toast('Nilai tidak valid', true); return; }
   if(n !== cur && HARGA_TPL.includes(n)){ toast('Template '+n+'RB sudah ada', true); return; }
   HARGA_TPL[idx] = n; saveHargaTpl();
-  document.querySelectorAll('#items .chips').forEach(box=>{ box.innerHTML = hargaChipsHtml(); });
+  document.querySelectorAll('.unit-items .chips').forEach(box=>{ box.innerHTML = hargaChipsHtml(); });
   toast('Template harga diubah jadi '+n+'RB');
 }
 document.addEventListener('pointerdown', e=>{
@@ -768,10 +779,10 @@ document.addEventListener('click', ev => {
   if(t.dataset.pick){ pickContact(); return; }
   if(t.dataset.k){ const e = $('#f-keluhan'); e.value = e.value.trim() ? e.value.trim()+', '+t.dataset.k : t.dataset.k; return; }
   if(t.dataset.j){ if(lpFired){ lpFired = false; return; } t.closest('.it').querySelector('.i-harga').value = t.dataset.j; return calc(); }
-  if(t.dataset.x==='additem') return addItem();
+  if(t.dataset.x==='additem'){ const b = t.closest('.unit-block'); return addItem({}, b ? b.querySelector('.unit-items') : null); }
   if(t.dataset.x==='addunit') return addUnit();
-  if(t.dataset.x==='delunit'){ t.closest('.unit-row').remove(); return; }
-  if(t.dataset.x==='delitem'){ const b=$('#items'); if(b.children.length>1) t.closest('.it').remove(); else b.querySelectorAll('input').forEach(i=>i.value=''); b.querySelectorAll('.itop span').forEach((x,n)=>x.textContent='Item #'+(n+1)); return calc(); }
+  if(t.dataset.x==='delunit'){ t.closest('.unit-block').remove(); document.querySelectorAll('.unit-block .unit-head span').forEach((x,n)=>x.textContent='Unit '+(n+1)); return calc(); }
+  if(t.dataset.x==='delitem'){ const b=t.closest('.unit-items'); if(b.children.length>1) t.closest('.it').remove(); else b.querySelectorAll('input').forEach(i=>i.value=''); b.querySelectorAll('.itop span').forEach((x,n)=>x.textContent='Item #'+(n+1)); return calc(); }
   if(t.dataset.g){ $('#f-garansi').value = t.dataset.g; return; }
   if(t.dataset.b){ $('#f-biaya').value = t.dataset.b; return; }
   const x = t.dataset.x;
@@ -864,12 +875,13 @@ function itemHtml(n, v){
     '<div class="chips">'+hargaChipsHtml()+'</div>'+
     '<div class="pair"><input class="i-harga" inputmode="numeric" placeholder="Harga Jasa" value="'+(v.jasa||'')+'"/><input class="i-jual" inputmode="numeric" placeholder="Harga Part" value="'+(v.jual!=null ? (v.jual||'') : (v.modal||''))+'"/></div><input type="hidden" class="i-modal" value="'+(v.modal||'')+'"/></div>';
 }
-function addItem(v){ const box = $('#items'); box.insertAdjacentHTML('beforeend', itemHtml(box.children.length+1, v)); }
+function addItem(v, box){ box = box || $('#items'); if(!box) return; box.insertAdjacentHTML('beforeend', itemHtml(box.children.length+1, v)); }
 function readItems(){
-  return [...document.querySelectorAll('#items .it')].map(e=>{
+  const blocks = [...document.querySelectorAll('.unit-block')];
+  return [...document.querySelectorAll('.unit-items .it')].map(e=>{
     const s = e.querySelector('.i-part'), sv = s ? s.value : '';
     const part = sv==='__baru__' ? ((e.querySelector('.i-part-baru')||{}).value||'').trim() : (sv||'').trim();
-    return {part, name:e.querySelector('.i-name').value.trim(),
+    return {unit:Math.max(0, blocks.indexOf(e.closest('.unit-block'))), part, name:e.querySelector('.i-name').value.trim(),
       jasa:num(e.querySelector('.i-harga').value), jual:num(e.querySelector('.i-jual').value), modal:num(e.querySelector('.i-modal').value)};
   }).filter(i=>i.part||i.name||i.jasa||i.jual||i.modal);
 }
@@ -899,7 +911,7 @@ document.addEventListener('change', async e => {
 document.addEventListener('change', e => { if(e.target.id==='f-dis'){ $('#disbox').hidden = !e.target.checked; calc(); } if(e.target.id==='f-lunas') calc(); if(e.target.id==='f-merk') refreshTipeList(); });
 document.addEventListener('input', e => { if(e.target.id==='f-merk') refreshTipeList();
   if(e.target.classList && e.target.classList.contains('u-merk')){ const d = $('#dl-tipe'); if(d) d.innerHTML = tipeByMerk(e.target.value.trim()).map(v=>'<option value="'+h(v)+'">').join(''); }
-  if(e.target.closest('#items') || e.target.id==='f-diskon' || e.target.id==='f-dp') calc(); });
+  if(e.target.closest('.unit-items') || e.target.id==='f-diskon' || e.target.id==='f-dp') calc(); });
 document.addEventListener('focusin', e => { if(e.target.id==='f-tipe') refreshTipeList();
   if(e.target.classList && e.target.classList.contains('u-tipe')){ const r = e.target.closest('.unit-row'), d = $('#dl-tipe');
     if(r && d) d.innerHTML = tipeByMerk((r.querySelector('.u-merk').value||'').trim()).map(v=>'<option value="'+h(v)+'">').join(''); } });
@@ -1018,7 +1030,8 @@ function notaCanvas(it){
 
   /* rincian servis */
   const head = t => { c.textAlign = 'left'; c.fillStyle = '#1d4ed8'; c.font = '800 22px '+F; ls('4px'); c.fillText(t,P,y); ls('0px'); y += 26; };
-  let rows = parseItems(it).filter(i=>i.name||i.part||i.jasa||i.jual||i.modal).map(i=>[i.name||i.part||'Servis', (Number(i.jasa)||0)+partPrice(i)]);
+  const unitNames = String(it.perangkat||'').split(' + ').map(x=>x.trim()).filter(Boolean);
+  let rows = parseItems(it).filter(i=>i.name||i.part||i.jasa||i.jual||i.modal).map(i=>[(unitNames.length>1 && unitNames[Number(i.unit)||0] ? unitNames[Number(i.unit)||0]+' — ' : '')+(i.name||i.part||'Servis'), (Number(i.jasa)||0)+partPrice(i)]);
   const tot0 = rows.reduce((a,r)=>a+r[1],0);
   if(!rows.length) rows = [[it.kerusakan||it.keluhan||'Servis', num(it.biaya)]];
   const sub = rows.reduce((a,r)=>a+r[1],0), dis = num(it.diskon), net = Math.max(0, sub-dis), dp = num(it.dp), lunas = it.lunas==='Ya';
