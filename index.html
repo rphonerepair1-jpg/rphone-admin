@@ -461,6 +461,7 @@ function garText(it){
   const ds = end.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
   return left>0 ? ['ok','Aktif sampai '+ds+' (sisa '+left+' hari)'] : ['no','Berakhir '+ds];
 }
+function garDays(it){ return String(it.garansi==null?'':it.garansi).split(' + ').map(x=>{ x=x.trim(); return x===''?null:Number(x); }); }
 function uniq(a){ const s=new Set(), o=[]; a.forEach(v=>{ v=String(v||'').trim(); const k=v.toLowerCase(); if(v&&!s.has(k)){ s.add(k); o.push(v); } }); return o; }
 const dl = (id,list) => '<datalist id="'+id+'">'+list.map(v=>'<option value="'+h(v)+'">').join('')+'</datalist>';
 
@@ -509,9 +510,11 @@ function infoLine(it){
     return n>0 ? '<div class="info warn">Sisa waktu pengambilan: '+n+' hari</div>' : '<div class="info bad">Melewati batas pengambilan</div>';
   }
   if(it.status==='Sudah diambil'){
-    const hr = (it.garansi===''||it.garansi==null) ? 0 : Number(it.garansi); if(!hr) return '';
-    const n = daysLeft(dayEnd(it, hr)); if(n==null) return '';
-    return n>0 ? '<div class="info ok">Garansi: Aktif '+n+' hari lagi</div>' : '<div class="info bad">Garansi: Berakhir</div>';
+    const ds = garDays(it); if(!ds.some(x=>x>0)) return '';
+    const parts = ds.map((hr,n)=>{ if(!hr) return ds.length>1 ? 'Unit '+(n+1)+' tanpa garansi' : ''; const left = daysLeft(dayEnd(it, hr)); if(left==null) return ''; const t = left>0 ? 'aktif '+left+' hari lagi' : 'berakhir'; return ds.length>1 ? 'Unit '+(n+1)+' '+t : t; }).filter(Boolean);
+    if(!parts.length) return '';
+    const anyOk = ds.some(hr=>hr>0 && daysLeft(dayEnd(it, hr))>0);
+    return '<div class="info '+(anyOk?'ok':'bad')+'">Garansi: '+(ds.length>1 ? parts.join(' \u2022 ') : (anyOk ? 'Aktif '+parts[0].replace('aktif ','') : 'Berakhir'))+'</div>';
   }
   return '';
 }
@@ -568,8 +571,8 @@ function attnList(){
       const n = daysLeft(dayEnd(it, PICKUP_DAYS));
       if(n!=null && n<=7) out.push({it, txt: n>0 ? 'Sisa '+n+' hari untuk diambil' : 'Melewati batas pengambilan'});
     } else if(it.status==='Sudah diambil'){
-      const hr = (it.garansi===''||it.garansi==null) ? 0 : Number(it.garansi);
-      if(hr>0){ const n = daysLeft(dayEnd(it, hr)); if(n!=null && n<=7) out.push({it, txt: n>0 ? 'Garansi berakhir '+n+' hari lagi' : 'Garansi berakhir'}); }
+      const ds = garDays(it);
+      ds.forEach((hr,n)=>{ if(hr>0){ const left = daysLeft(dayEnd(it, hr)); if(left!=null && left<=7) out.push({it, txt: (ds.length>1 ? 'Garansi Unit '+(n+1) : 'Garansi')+(left>0 ? ' berakhir '+left+' hari lagi' : ' berakhir')}); } });
     }
   });
   return out;
@@ -1081,7 +1084,7 @@ function notaCanvas(it){
 
   /* garansi */
   const gt = garText(it);
-  if(gt[0]==='ok'){ head('GARANSI'); c.fillStyle = '#222'; c.font = '600 26px '+F; c.fillText(gt[1], P, y+8); y += 44;
+  if(gt[0]==='ok'){ head('GARANSI'); c.fillStyle = '#222'; c.font = '600 26px '+F; c.textAlign = 'left'; y = wrapT(c, gt[1], P, y+8, W-2*P, 36) + 8;
     if(it.ketgaransi){ c.fillStyle = '#777'; c.font = '400 23px '+F; y = wrapT(c,it.ketgaransi,P,y+4,W-2*P,32); } y += 20; }
 
   /* footer */
